@@ -1,6 +1,7 @@
 import json
 import logging
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
@@ -15,6 +16,10 @@ GAME_FIELDS = ("appid", "name", "price", "release_date", "genres", "positive", "
 ORDERINGS = ["positive", "-positive", "price", "-price", "release_date", "-release_date", "name"]
 API_PAGE_SIZE = 20
 DETAIL_TAG_LIMIT = 10
+WISHLIST_MAX_LIMIT = 30
+CONFIRM_NAME_LIMIT = 80
+MAX_RESULT_CHARS = 8000
+RESULT_CUT_NOTE = "\n[Result cut: showing {shown} of {total} characters. Use narrower parameters.]"
 WRITE_TOOLS = frozenset({"add_to_wishlist"})
 
 _GAME_SHAPE = (
@@ -166,12 +171,26 @@ TOOLS: list[dict] = [
     {
         "name": "get_wishlist",
         "description": (
-            "List the games on the user's wishlist, newest first. Returns {\"count\", "
-            "\"games\": [{appid, name, added_at}]}. Use it for questions about the "
-            "wishlist and to check whether a game is already there before offering to "
-            "add it. For a wishlisted game's price or tags, call get_game."
+            "List the games on the user's wishlist, newest first. Returns {\"count\": total "
+            "number of games on the wishlist, \"games\": the newest `limit` games as "
+            "[{appid, name, added_at}]}. If count is larger than the number of games "
+            "returned, older games are not shown. Use it for questions about the "
+            "wishlist. You do not need it before add_to_wishlist: that tool itself reports "
+            "a game that is already on the wishlist. For a wishlisted game's price or "
+            "tags, call get_game."
         ),
-        "input_schema": {"type": "object", "properties": {}, "required": []},
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": WISHLIST_MAX_LIMIT,
+                    "description": "How many of the newest games to return, 1-30. Default 20.",
+                },
+            },
+            "required": [],
+        },
     },
     {
         "name": "add_to_wishlist",
@@ -279,13 +298,13 @@ def list_tags(client: CatalogClient, limit: int = 100) -> dict:
     return {"tags": dict(list(tags.items())[:limit])}
 
 
-def get_wishlist(client: CatalogClient) -> dict:
+def get_wishlist(client: CatalogClient, limit: int = 20) -> dict:
     items = client.get_wishlist()
     return {
         "count": len(items),
         "games": [
             {"appid": item["game"], "name": item["game_name"], "added_at": item["added_at"]}
-            for item in items
+            for item in items[:limit]
         ],
     }
 
@@ -370,16 +389,64 @@ def validate_input(schema: dict, tool_input: Any) -> dict:
     return given
 
 
-def run_tool(name: str, tool_input: Any, client: CatalogClient) -> tuple[str, bool]:
+@dataclass
+class ToolOutcome:
+    content: str
+    is_error: bool
+    cause: str | None = None
+
+
+def cause_of(error: BaseException) -> str | None:
+    if isinstance(error, ToolInputError):
+        return None
+    if isinstance(error, CatalogError):
+        return repr(error.__cause__) if error.__cause__ else None
+    return repr(error)
+
+
+def call_tool(name: str, tool_input: Any, client: CatalogClient) -> ToolOutcome:
+    outcome = _call_tool(name, tool_input, client)
+    total = len(outcome.content)
+    if total > MAX_RESULT_CHARS:
+        outcome.content = outcome.content[:MAX_RESULT_CHARS] + RESULT_CUT_NOTE.format(shown=MAX_RESULT_CHARS, total=total)
+    return outcome
+
+
+def _call_tool(name: str, tool_input: Any, client: CatalogClient) -> ToolOutcome:
     tool = TOOLS_BY_NAME.get(name)
     if tool is None:
-        return f"Unknown tool {name!r}. Available tools: {', '.join(TOOLS_BY_NAME)}.", True
+        return ToolOutcome(f"Unknown tool {name!r}. Available tools: {', '.join(TOOLS_BY_NAME)}.", True)
     try:
         params = validate_input(tool["input_schema"], tool_input)
         result = HANDLERS[name](client, **params)
     except (ToolInputError, CatalogError) as error:
-        return str(error), True
+        return ToolOutcome(str(error), True, cause_of(error))
     except Exception as error:
         log.exception("Tool %s crashed", name)
-        return f"Tool {name} failed unexpectedly ({type(error).__name__}). Try again or tell the user.", True
-    return json.dumps(result, ensure_ascii=False), False
+        return ToolOutcome(
+            f"Tool {name} failed unexpectedly ({type(error).__name__}). Try again or tell the user.",
+            True,
+            cause_of(error),
+        )
+    return ToolOutcome(json.dumps(result, ensure_ascii=False), False)
+
+
+def run_tool(name: str, tool_input: Any, client: CatalogClient) -> tuple[str, bool]:
+    outcome = call_tool(name, tool_input, client)
+    return outcome.content, outcome.is_error
+
+
+def quote_untrusted(value: Any, limit: int = CONFIRM_NAME_LIMIT) -> str:
+    printable = "".join(char if char.isprintable() else " " for char in str(value))
+    collapsed = " ".join(printable.split())
+    if len(collapsed) > limit:
+        collapsed = collapsed[: limit - 1] + "…"
+    return json.dumps(collapsed, ensure_ascii=False)
+
+
+def describe_write(name: str, tool_input: Any, client: CatalogClient) -> str:
+    if name != "add_to_wishlist":
+        raise ValueError(f"No confirmation text for tool {name!r}.")
+    appid = validate_input(TOOLS_BY_NAME[name]["input_schema"], tool_input)["appid"]
+    game = client.get_game(appid)
+    return f"Agent chce dodać {quote_untrusted(game['name'])} ({appid}) do wishlisty. Zgoda? [t/N] "

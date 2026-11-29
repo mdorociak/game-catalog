@@ -5,14 +5,26 @@ import os
 import anthropic
 from dotenv import load_dotenv
 
+from .audit import ToolLog
 from .client import CatalogClient
 from .loop import ToolCall, add_user_message, checkpoint, load_system_prompt, rollback, run_turn
-from .tools import anthropic_tools, run_tool
+from .tools import anthropic_tools, call_tool, describe_write
+
+
+def ask_user(question: str) -> bool:
+    try:
+        answer = input(question)
+    except (EOFError, KeyboardInterrupt):
+        print()
+        return False
+    return answer.strip().lower() in {"t", "tak"}
 
 
 def print_tool_call(call: ToolCall) -> None:
     arguments = json.dumps(call.input, ensure_ascii=False)
     line = f"  · {call.name} {arguments} ({call.seconds:.2f}s)"
+    if call.decision != "not_needed":
+        line += f" [{call.decision}]"
     if call.is_error:
         line += f" ERROR: {call.content}"
     print(line)
@@ -27,8 +39,13 @@ def main() -> None:
 
     anthropic_client = anthropic.Anthropic()
     catalog = CatalogClient.from_env()
-    system = load_system_prompt(os.environ.get("AGENT_PROMPT", "v1"))
+    system = load_system_prompt(os.environ.get("AGENT_PROMPT", "v2"))
     tools = anthropic_tools()
+    tool_log = ToolLog(os.environ.get("AGENT_LOG", "logs/agent-tools.jsonl"))
+
+    def report(call: ToolCall) -> None:
+        tool_log(call)
+        print_tool_call(call)
     messages: list[dict] = []
     total_in = total_out = 0
 
@@ -55,11 +72,13 @@ def main() -> None:
             turn = run_turn(
                 anthropic_client,
                 messages,
-                lambda name, tool_input: run_tool(name, tool_input, catalog),
+                lambda name, tool_input: call_tool(name, tool_input, catalog),
                 model=model,
                 system=system,
                 tools=tools,
-                on_tool_call=print_tool_call,
+                on_tool_call=report,
+                confirm=ask_user,
+                describe=lambda name, tool_input: describe_write(name, tool_input, catalog),
             )
         except (anthropic.APIError, KeyboardInterrupt) as error:
             rollback(messages, point)

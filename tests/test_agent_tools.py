@@ -5,7 +5,7 @@ import httpx
 import pytest
 
 from agent.client import CatalogClient
-from agent.tools import GAME_FIELDS, HANDLERS, TOOLS, TOOLS_BY_NAME, anthropic_tools, run_tool
+from agent.tools import GAME_FIELDS, HANDLERS, MAX_RESULT_CHARS, TOOLS, TOOLS_BY_NAME, anthropic_tools, call_tool, run_tool
 
 HADES = {
     "appid": 1145360, "name": "Hades", "release_date": "2020-09-17", "price": "24.50",
@@ -160,6 +160,38 @@ def test_get_wishlist():
     assert result == {"count": 1, "games": [{"appid": 70, "name": "Half-Life", "added_at": "2026-11-26T20:00:00Z"}]}
 
 
+def wishlist_of(size):
+    return [{"id": i, "game": 1000 + i, "game_name": f"Game {i}", "added_at": f"2026-11-{29 - i % 28:02d}T12:00:00Z"}
+            for i in range(size)]
+
+
+def test_get_wishlist_returns_the_newest_20_and_the_total_by_default():
+    result, _ = run(FakeAPI({"/api/wishlist/": (200, wishlist_of(150))}), "get_wishlist", {})
+    assert result["count"] == 150
+    assert [game["appid"] for game in result["games"]] == list(range(1000, 1020))
+
+
+def test_get_wishlist_limit():
+    result, _ = run(FakeAPI({"/api/wishlist/": (200, wishlist_of(150))}), "get_wishlist", {"limit": 3})
+    assert (result["count"], len(result["games"])) == (150, 3)
+
+
+@pytest.mark.parametrize("limit", [0, 31])
+def test_get_wishlist_limit_range(limit):
+    content, is_error = run(FakeAPI({}), "get_wishlist", {"limit": limit})
+    assert is_error
+
+
+def test_largest_wishlist_result_is_not_cut():
+    items = [{"id": i, "game": 9_999_999 - i, "game_name": "N" * 143, "added_at": "2026-11-29T12:34:56.123456Z"}
+             for i in range(500)]
+    api = FakeAPI({"/api/wishlist/": (200, items)})
+    client = CatalogClient("http://catalog.test/api", transport=httpx.MockTransport(api))
+    outcome = call_tool("get_wishlist", {"limit": 30}, client)
+    assert "Result cut" not in outcome.content
+    assert len(outcome.content) < MAX_RESULT_CHARS
+
+
 def test_add_to_wishlist():
     item = {"id": 5, "game": 2379780, "game_name": "Balatro", "added_at": "2026-11-26T20:00:00Z"}
     api = FakeAPI({"/api/wishlist/": (201, item)})
@@ -264,3 +296,38 @@ def test_ranges_are_moved_into_descriptions():
 def test_exclude_removes_a_tool():
     names = [d["name"] for d in anthropic_tools(exclude=frozenset({"list_tags"}))]
     assert "list_tags" not in names
+
+
+def game_named(name, appid=1):
+    return {**HADES, "appid": appid, "name": name}
+
+
+def test_oversized_result_is_cut_with_a_note():
+    api = FakeAPI({"/api/games/": (200, page([game_named("A" * 10_000)]))})
+    client = CatalogClient("http://catalog.test/api", transport=httpx.MockTransport(api))
+    outcome = call_tool("search_games", {}, client)
+    assert outcome.is_error is False
+    body, note = outcome.content[:MAX_RESULT_CHARS], outcome.content[MAX_RESULT_CHARS:]
+    assert len(body) == MAX_RESULT_CHARS
+    assert note.startswith("\n[Result cut: showing 8000 of ")
+    assert note.endswith("characters. Use narrower parameters.]")
+
+
+def test_the_largest_normal_search_result_is_not_cut():
+    long_names = [game_named("N" * 143, appid=i) for i in range(20)]
+    for game in long_names:
+        game["genres"] = ["Action", "Adventure", "Casual", "Indie", "Massively Multiplayer", "RPG", "Simulation", "Strategy"]
+    api = FakeAPI({"/api/games/": (200, page(long_names, count=99999))})
+    client = CatalogClient("http://catalog.test/api", transport=httpx.MockTransport(api))
+    outcome = call_tool("search_games", {"limit": 20}, client)
+    assert len(outcome.content) < MAX_RESULT_CHARS
+    assert "Result cut" not in outcome.content
+
+
+def test_oversized_error_message_is_cut_too():
+    api = FakeAPI({"/api/games/": (400, {"search": ["x" * 20_000]})})
+    client = CatalogClient("http://catalog.test/api", transport=httpx.MockTransport(api))
+    outcome = call_tool("search_games", {"query": "q"}, client)
+    assert outcome.is_error is True
+    assert "Result cut" in outcome.content
+    assert len(outcome.content) < MAX_RESULT_CHARS + 100
