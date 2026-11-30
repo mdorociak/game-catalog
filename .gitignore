@@ -7,3 +7,4 @@ db.sqlite3
 .pytest_cache/
 data/*.csv
 .DS_Store
+logs/
