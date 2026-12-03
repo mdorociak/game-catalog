@@ -3,17 +3,17 @@ import logging
 import os
 
 import anthropic
-from dotenv import load_dotenv
 
 from .audit import ToolLog
 from .client import CatalogClient
 from .loop import ToolCall, add_user_message, checkpoint, load_system_prompt, rollback, run_turn
+from .settings import load_env, tool_log_path
 from .tools import anthropic_tools, call_tool, describe_write
 
 
 def ask_user(question: str) -> bool:
     try:
-        answer = input(question)
+        answer = input(f"{question} Zgoda? [t/N] ")
     except (EOFError, KeyboardInterrupt):
         print()
         return False
@@ -31,7 +31,7 @@ def print_tool_call(call: ToolCall) -> None:
 
 
 def main() -> None:
-    load_dotenv()
+    load_env()
     logging.basicConfig(level=logging.WARNING)
     model = os.environ.get("AGENT_MODEL")
     if not model:
@@ -41,7 +41,7 @@ def main() -> None:
     catalog = CatalogClient.from_env()
     system = load_system_prompt(os.environ.get("AGENT_PROMPT", "v2"))
     tools = anthropic_tools()
-    tool_log = ToolLog(os.environ.get("AGENT_LOG", "logs/agent-tools.jsonl"))
+    tool_log = ToolLog(tool_log_path(), client="terminal")
 
     def report(call: ToolCall) -> None:
         tool_log(call)

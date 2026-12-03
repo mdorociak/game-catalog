@@ -175,9 +175,8 @@ TOOLS: list[dict] = [
             "number of games on the wishlist, \"games\": the newest `limit` games as "
             "[{appid, name, added_at}]}. If count is larger than the number of games "
             "returned, older games are not shown. Use it for questions about the "
-            "wishlist. You do not need it before add_to_wishlist: that tool itself reports "
-            "a game that is already on the wishlist. For a wishlisted game's price or "
-            "tags, call get_game."
+            "wishlist. It may not show every game, so do not use it to decide whether a "
+            "game is on the wishlist. For a wishlisted game's price or tags, call get_game."
         ),
         "input_schema": {
             "type": "object",
@@ -436,12 +435,16 @@ def run_tool(name: str, tool_input: Any, client: CatalogClient) -> tuple[str, bo
     return outcome.content, outcome.is_error
 
 
-def quote_untrusted(value: Any, limit: int = CONFIRM_NAME_LIMIT) -> str:
+def clean_untrusted(value: Any, limit: int) -> str:
     printable = "".join(char if char.isprintable() else " " for char in str(value))
     collapsed = " ".join(printable.split())
     if len(collapsed) > limit:
         collapsed = collapsed[: limit - 1] + "…"
-    return json.dumps(collapsed, ensure_ascii=False)
+    return collapsed
+
+
+def quote_untrusted(value: Any, limit: int = CONFIRM_NAME_LIMIT) -> str:
+    return json.dumps(clean_untrusted(value, limit), ensure_ascii=False)
 
 
 def describe_write(name: str, tool_input: Any, client: CatalogClient) -> str:
@@ -449,4 +452,4 @@ def describe_write(name: str, tool_input: Any, client: CatalogClient) -> str:
         raise ValueError(f"No confirmation text for tool {name!r}.")
     appid = validate_input(TOOLS_BY_NAME[name]["input_schema"], tool_input)["appid"]
     game = client.get_game(appid)
-    return f"Agent chce dodać {quote_untrusted(game['name'])} ({appid}) do wishlisty. Zgoda? [t/N] "
+    return f"Agent chce dodać {quote_untrusted(game['name'])} ({appid}) do wishlisty."

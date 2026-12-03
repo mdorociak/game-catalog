@@ -10,7 +10,7 @@ from agent.loop import ToolCall, run_turn
 from agent.tools import call_tool, describe_write, run_tool
 from tests.fakes import FakeAnthropic, FakeCatalog, FakeExecutor, RecordingConfirm, message, text, timeout, tool_use
 
-LOG_KEYS = {"time", "tool", "input", "decision", "question", "is_error", "result", "cause", "seconds"}
+LOG_KEYS = {"time", "client", "tool", "input", "decision", "question", "is_error", "result", "cause", "seconds"}
 
 
 def client_for(handler):
@@ -82,7 +82,7 @@ def test_question_shown_to_the_user_is_recorded():
         describe=lambda n, i: describe_write(n, i, catalog.client),
     )
     declined, read = turn.tool_calls
-    assert declined.question == 'Agent chce dodać "Balatro" (2379780) do wishlisty. Zgoda? [t/N] '
+    assert declined.question == 'Agent chce dodać "Balatro" (2379780) do wishlisty.'
     assert read.question is None
 
 
@@ -132,6 +132,20 @@ def test_log_writes_one_json_line_per_call(tmp_path):
     assert (first["tool"], first["is_error"], first["seconds"], first["decision"]) == ("get_game", True, 0.012, "not_needed")
     assert second["input"] == {"query": "Wiedźmin"}
     assert "Wiedźmin" in path.read_text(encoding="utf-8")
+
+
+def test_log_uses_its_default_client_unless_the_call_names_one(tmp_path):
+    path = tmp_path / "tools.jsonl"
+    log = ToolLog(path, client="terminal")
+    log(ToolCall(name="get_wishlist", input={}, content="[]", is_error=False, seconds=0.0))
+    log(ToolCall(name="get_wishlist", input={}, content="[]", is_error=False, seconds=0.0, client="claude-code 2.1"))
+    assert [entry["client"] for entry in read_log(path)] == ["terminal", "claude-code 2.1"]
+
+
+def test_log_without_a_default_client_writes_null(tmp_path):
+    path = tmp_path / "tools.jsonl"
+    ToolLog(path)(ToolCall(name="get_wishlist", input={}, content="[]", is_error=False, seconds=0.0))
+    assert read_log(path)[0]["client"] is None
 
 
 def test_log_appends_to_an_existing_file(tmp_path):

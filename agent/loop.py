@@ -35,6 +35,7 @@ class ToolCall:
     decision: str = "not_needed"
     cause: str | None = None
     question: str | None = None
+    client: str | None = None
 
 
 @dataclass
