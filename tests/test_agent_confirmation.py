@@ -73,7 +73,7 @@ def test_approved_write_runs_after_one_question_with_the_requested_appid():
     catalog = FakeCatalog()
     confirm = RecordingConfirm(answer=True)
     turn, result = add_balatro(catalog, confirm)
-    assert confirm.questions == ['Agent chce dodać "Balatro" (2379780) do wishlisty. Zgoda? [t/N] ']
+    assert confirm.questions == ['Agent chce dodać "Balatro" (2379780) do wishlisty.']
     assert catalog.writes == [("POST", "/api/wishlist/")]
     assert result["is_error"] is False
     assert turn.tool_calls[0].decision == "approved"
@@ -130,7 +130,7 @@ def test_read_tools_never_ask():
 
 
 QUESTION_START = "Agent chce dodać "
-QUESTION_END = " (2379780) do wishlisty. Zgoda? [t/N] "
+QUESTION_END = " (2379780) do wishlisty."
 
 
 def question_for(name):
@@ -279,8 +279,15 @@ def test_describe_write_refuses_tools_it_does_not_know():
 
 
 def test_terminal_answer_only_t_or_tak_is_consent(monkeypatch, typed, expected):
-    monkeypatch.setattr(builtins, "input", lambda question: typed)
-    assert ask_user("Zgoda? [t/N] ") is expected
+    monkeypatch.setattr(builtins, "input", lambda prompt: typed)
+    assert ask_user("Agent chce dodać \"Balatro\" (2379780) do wishlisty.") is expected
+
+
+def test_terminal_shows_the_question_with_the_t_n_prompt(monkeypatch):
+    shown = []
+    monkeypatch.setattr(builtins, "input", lambda prompt: shown.append(prompt) or "n")
+    ask_user('Agent chce dodać "Balatro" (2379780) do wishlisty.')
+    assert shown == ['Agent chce dodać "Balatro" (2379780) do wishlisty. Zgoda? [t/N] ']
 
 
 @pytest.mark.parametrize("error", [EOFError, KeyboardInterrupt])
@@ -291,4 +298,4 @@ def test_closing_the_prompt_is_not_consent(monkeypatch, error):
         raise error
 
     monkeypatch.setattr(builtins, "input", closed)
-    assert ask_user("Zgoda? [t/N] ") is False
+    assert ask_user("Agent chce dodać \"Balatro\" (2379780) do wishlisty.") is False

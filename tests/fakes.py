@@ -103,6 +103,8 @@ class FakeCatalog:
             return self.lookup(request)
         if request.method == "POST" and request.url.path == "/api/wishlist/":
             return httpx.Response(201, json=WISHLIST_ITEM)
+        if request.method == "GET" and request.url.path == "/api/games/":
+            return httpx.Response(200, json={"count": 1, "next": None, "previous": None, "results": [BALATRO]})
         return httpx.Response(404, json={"detail": "Not found."})
 
     @property

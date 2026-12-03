@@ -82,7 +82,7 @@ def test_question_shown_to_the_user_is_recorded():
         describe=lambda n, i: describe_write(n, i, catalog.client),
     )
     declined, read = turn.tool_calls
-    assert declined.question == 'Agent chce dodać "Balatro" (2379780) do wishlisty. Zgoda? [t/N] '
+    assert declined.question == 'Agent chce dodać "Balatro" (2379780) do wishlisty.'
     assert read.question is None
 
 

@@ -175,9 +175,8 @@ TOOLS: list[dict] = [
             "number of games on the wishlist, \"games\": the newest `limit` games as "
             "[{appid, name, added_at}]}. If count is larger than the number of games "
             "returned, older games are not shown. Use it for questions about the "
-            "wishlist. You do not need it before add_to_wishlist: that tool itself reports "
-            "a game that is already on the wishlist. For a wishlisted game's price or "
-            "tags, call get_game."
+            "wishlist. It may not show every game, so do not use it to decide whether a "
+            "game is on the wishlist. For a wishlisted game's price or tags, call get_game."
         ),
         "input_schema": {
             "type": "object",
@@ -449,4 +448,4 @@ def describe_write(name: str, tool_input: Any, client: CatalogClient) -> str:
         raise ValueError(f"No confirmation text for tool {name!r}.")
     appid = validate_input(TOOLS_BY_NAME[name]["input_schema"], tool_input)["appid"]
     game = client.get_game(appid)
-    return f"Agent chce dodać {quote_untrusted(game['name'])} ({appid}) do wishlisty. Zgoda? [t/N] "
+    return f"Agent chce dodać {quote_untrusted(game['name'])} ({appid}) do wishlisty."
