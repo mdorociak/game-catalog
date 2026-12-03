@@ -41,7 +41,7 @@ def main() -> None:
     catalog = CatalogClient.from_env()
     system = load_system_prompt(os.environ.get("AGENT_PROMPT", "v2"))
     tools = anthropic_tools()
-    tool_log = ToolLog(tool_log_path())
+    tool_log = ToolLog(tool_log_path(), client="terminal")
 
     def report(call: ToolCall) -> None:
         tool_log(call)

@@ -435,12 +435,16 @@ def run_tool(name: str, tool_input: Any, client: CatalogClient) -> tuple[str, bo
     return outcome.content, outcome.is_error
 
 
-def quote_untrusted(value: Any, limit: int = CONFIRM_NAME_LIMIT) -> str:
+def clean_untrusted(value: Any, limit: int) -> str:
     printable = "".join(char if char.isprintable() else " " for char in str(value))
     collapsed = " ".join(printable.split())
     if len(collapsed) > limit:
         collapsed = collapsed[: limit - 1] + "…"
-    return json.dumps(collapsed, ensure_ascii=False)
+    return collapsed
+
+
+def quote_untrusted(value: Any, limit: int = CONFIRM_NAME_LIMIT) -> str:
+    return json.dumps(clean_untrusted(value, limit), ensure_ascii=False)
 
 
 def describe_write(name: str, tool_input: Any, client: CatalogClient) -> str:

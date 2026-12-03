@@ -19,9 +19,10 @@ from pydantic import BaseModel, Field, StrictBool
 
 from .client import CatalogClient
 from .loop import DECLINED_TOOL_RESULT, UNCONFIRMED_TOOL_RESULT, ToolCall
-from .tools import TOOLS, WRITE_TOOLS, ToolOutcome, call_tool, cause_of, describe_write
+from .tools import TOOLS, WRITE_TOOLS, ToolOutcome, call_tool, cause_of, clean_untrusted, describe_write
 
 MCP_WRITE_LIMIT = 3
+CLIENT_NAME_LIMIT = 100
 CANCELLED_TOOL_RESULT = "User cancelled the question. Nothing was written."
 NO_ELICITATION_TOOL_RESULT = (
     "This MCP client cannot ask the user to confirm a change, so nothing was written. "
@@ -73,16 +74,17 @@ def build_server(
 def _read_tool(tool: dict, catalog: CatalogClient, report: Reporter) -> Tool:
     name = tool["name"]
 
-    def handler(**arguments: Any) -> str:
+    def handler(ctx: Context, **arguments: Any) -> str:
         tool_input = _given(arguments)
         started = time.perf_counter()
         outcome = call_tool(name, tool_input, catalog)
-        report(_record(name, tool_input, "not_needed", outcome, seconds=time.perf_counter() - started))
+        report(_record(ctx, name, tool_input, "not_needed", outcome, seconds=time.perf_counter() - started))
         return _result(outcome)
 
     handler.__signature__ = inspect.Signature([
-        inspect.Parameter(key, inspect.Parameter.KEYWORD_ONLY, default=None, annotation=Any)
-        for key in tool["input_schema"]["properties"]
+        inspect.Parameter("ctx", inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=Context),
+        *(inspect.Parameter(key, inspect.Parameter.KEYWORD_ONLY, default=None, annotation=Any)
+          for key in tool["input_schema"]["properties"]),
     ])
     return _register(handler, tool, READ_ONLY)
 
@@ -98,29 +100,30 @@ def _write_tool(tool: dict, catalog: CatalogClient, report: Reporter, limit: int
         tool_input = _given({"appid": appid})
         if reserved >= limit:
             outcome = ToolOutcome(SESSION_LIMIT_TOOL_RESULT.format(limit=limit), True)
-            report(_record(name, tool_input, "refused_limit", outcome))
+            report(_record(ctx, name, tool_input, "refused_limit", outcome))
             raise ToolError(outcome.content)
         reserved += 1
         capabilities = ctx.client_capabilities
         if capabilities is None or capabilities.elicitation is None:
             outcome = ToolOutcome(NO_ELICITATION_TOOL_RESULT, True)
-            report(_record(name, tool_input, "unconfirmed", outcome))
+            report(_record(ctx, name, tool_input, "unconfirmed", outcome))
             raise ToolError(outcome.content)
         return True
 
-    def describe(*, appid: Any = None, slot: Annotated[bool, Resolve(reserve)]) -> str:
+    def describe(ctx: Context, *, appid: Any = None, slot: Annotated[bool, Resolve(reserve)]) -> str:
         tool_input = _given({"appid": appid})
         try:
             return describe_write(name, tool_input, catalog)
         except Exception as error:
             outcome = ToolOutcome(UNCONFIRMED_TOOL_RESULT.format(error=error), True, cause_of(error))
-            report(_record(name, tool_input, "unconfirmed", outcome))
+            report(_record(ctx, name, tool_input, "unconfirmed", outcome))
             raise ToolError(outcome.content) from error
 
     def ask(question: Annotated[str, Resolve(describe)]) -> Elicit:
         return Elicit(question, Consent)
 
     def handler(
+        ctx: Context,
         *,
         appid: Any = None,
         question: Annotated[str, Resolve(describe)],
@@ -137,7 +140,7 @@ def _write_tool(tool: dict, catalog: CatalogClient, report: Reporter, limit: int
             decision, outcome = "declined", ToolOutcome(DECLINED_TOOL_RESULT, True)
         else:
             decision, outcome = "cancelled", ToolOutcome(CANCELLED_TOOL_RESULT, True)
-        report(_record(name, tool_input, decision, outcome, question, seconds))
+        report(_record(ctx, name, tool_input, decision, outcome, question, seconds))
         return _result(outcome)
 
     return _register(handler, tool, WRITE)
@@ -165,7 +168,16 @@ def _result(outcome: ToolOutcome) -> str:
     return outcome.content
 
 
+def _client(ctx: Context) -> str | None:
+    params = ctx.request_context.session.client_params
+    if params is None:
+        return None
+    info = params.client_info
+    return clean_untrusted(f"{info.name} {info.version}", CLIENT_NAME_LIMIT)
+
+
 def _record(
+    ctx: Context,
     name: str,
     tool_input: dict,
     decision: str,
@@ -182,4 +194,5 @@ def _record(
         decision=decision,
         cause=outcome.cause,
         question=question,
+        client=_client(ctx),
     )

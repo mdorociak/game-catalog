@@ -1,4 +1,5 @@
 import asyncio
+import json
 import os
 import sys
 from pathlib import Path
@@ -8,7 +9,7 @@ import pytest
 from mcp.client import Client
 from mcp.client.stdio import StdioServerParameters
 from mcp.shared.exceptions import MCPError
-from mcp.types import ElicitResult
+from mcp.types import ElicitResult, Implementation
 
 from agent import settings
 from agent.loop import DECLINED_TOOL_RESULT
@@ -42,11 +43,14 @@ DECLINE = ("decline", None)
 CANCEL = ("cancel", None)
 
 
-def session(catalog, *, writes=False, answers=None, log=None, mode="auto", **kwargs):
+def session(catalog, *, writes=False, answers=None, log=None, mode="auto", client_info=None, **kwargs):
     server = build_server(catalog.client, log.append if log is not None else None, writes=writes, **kwargs)
-    if answers is None:
-        return Client(server, mode=mode)
-    return Client(server, mode=mode, elicitation_callback=answers)
+    options = {"mode": mode}
+    if answers is not None:
+        options["elicitation_callback"] = answers
+    if client_info is not None:
+        options["client_info"] = client_info
+    return Client(server, **options)
 
 
 def run(coroutine):
@@ -146,6 +150,38 @@ def test_read_calls_are_logged():
         ("get_game", {"appid": 2379780}, "not_needed", False),
         ("get_game", {"appid": 1}, "not_needed", True),
     ]
+
+
+@pytest.mark.parametrize("mode", ["auto", "legacy"])
+def test_every_log_entry_names_the_client(mode):
+    catalog, log = FakeCatalog(lookup=timeout), []
+    named = Implementation(name="claude-code", version="2.1.0")
+    run(calls(
+        session(catalog, writes=True, answers=Answers(YES), log=log, mode=mode, client_info=named, write_limit=1),
+        ("get_game", {"appid": 1}), add(), add(),
+    ))
+    assert [(call.decision, call.client) for call in log] == [
+        ("not_needed", "claude-code 2.1.0"),
+        ("unconfirmed", "claude-code 2.1.0"),
+        ("refused_limit", "claude-code 2.1.0"),
+    ]
+
+
+def test_approved_and_declined_writes_name_the_client():
+    log = []
+    named = Implementation(name="inspector", version="0.9")
+    run(calls(session(FakeCatalog(), writes=True, answers=Answers(YES, NO), log=log, client_info=named), add(), add()))
+    assert [(call.decision, call.client) for call in log] == [("approved", "inspector 0.9"), ("declined", "inspector 0.9")]
+
+
+def test_client_name_is_cleaned_and_capped():
+    log = []
+    hostile = Implementation(name="evil\n\x1b[2Kclient" + "x" * 500, version="1\r\n")
+    run(calls(session(FakeCatalog(), log=log, client_info=hostile), ("get_game", {"appid": 1})))
+    [call] = log
+    assert all(char.isprintable() for char in call.client)
+    assert call.client.startswith("evil [2Kclient")
+    assert len(call.client) == 100
 
 
 def test_approved_write_asks_once_and_writes_once():
@@ -339,4 +375,6 @@ def test_stdio_server_starts_from_another_directory(tmp_path, args):
     assert names == [tool["name"] for tool in READ_TOOLS]
     assert result.is_error is True
     assert "not reachable" in text(result)
-    assert (tmp_path / "tools.jsonl").exists()
+    [entry] = [json.loads(line) for line in (tmp_path / "tools.jsonl").read_text().splitlines()]
+    assert entry["tool"] == "get_game"
+    assert entry["client"]

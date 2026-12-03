@@ -6,14 +6,16 @@ from .loop import ToolCall
 
 
 class ToolLog:
-    def __init__(self, path: str | Path):
+    def __init__(self, path: str | Path, client: str | None = None):
         self.path = Path(path)
+        self.client = client
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.open("a", encoding="utf-8").close()
 
     def __call__(self, call: ToolCall) -> None:
         entry = {
             "time": datetime.now(UTC).isoformat(timespec="milliseconds"),
+            "client": call.client or self.client,
             "tool": call.name,
             "input": call.input,
             "decision": call.decision,
