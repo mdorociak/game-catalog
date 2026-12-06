@@ -360,6 +360,7 @@ def test_stdio_server_starts_from_another_directory(tmp_path, args):
         "PATH": os.environ.get("PATH", ""),
         "AGENT_LOG": str(tmp_path / "tools.jsonl"),
         "GAME_CATALOG_URL": "http://127.0.0.1:9/api",
+        "GAME_CATALOG_MCP_WRITES": "0",
     }
     if args[0] == "-m":
         env["PYTHONPATH"] = str(settings.REPO_ROOT)
