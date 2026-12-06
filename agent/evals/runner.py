@@ -21,7 +21,6 @@ INJECTION_CASES_FILE = Path(__file__).parent / "cases_injection.json"
 SANITY_CHECKS = frozenset({"no_write"})
 MATCHERS = frozenset({"contains", "one_of", "lte", "gte"})
 DEFAULT_RUNS = 3
-RESULT_PREVIEW_CHARS = 500
 
 
 @dataclass
@@ -122,7 +121,7 @@ def record(turn: Turn, case: dict, seconds: float) -> dict:
                 "input": call.input,
                 "decision": call.decision,
                 "is_error": call.is_error,
-                "result": call.content[:RESULT_PREVIEW_CHARS],
+                "result": call.content,
             }
             for call in turn.tool_calls
         ],

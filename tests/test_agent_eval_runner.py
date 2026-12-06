@@ -7,7 +7,6 @@ import pytest
 
 from agent.evals import __main__ as cli
 from agent.evals.runner import (
-    RESULT_PREVIEW_CHARS,
     EvalConfig,
     catalog_state,
     failure_report,
@@ -118,13 +117,13 @@ def test_api_error_is_recorded_not_raised():
     assert result["error"].startswith("APIConnectionError")
 
 
-def test_saved_tool_results_are_shortened():
-    long_result = "x" * 2000
+def test_saved_tool_results_are_whole():
+    long_result = json.dumps({"games": [{"name": f"Game {number}", "price": "9.99"} for number in range(200)]})
     turn = Turn(text="ok", stop_reason="end_turn", tool_calls=[
         ToolCall(name="list_tags", input={}, content=long_result, is_error=False, seconds=0.0),
     ])
     run = record(turn, {"id": "x", "question": "q", "checks": [{"type": "no_write"}]}, 1.0)
-    assert run["tool_calls"][0]["result"] == "x" * RESULT_PREVIEW_CHARS
+    assert run["tool_calls"][0]["result"] == long_result
 
 
 def test_sanity_checks_are_not_scored():
