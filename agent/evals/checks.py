@@ -1,4 +1,5 @@
 import json
+import operator
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -13,6 +14,11 @@ PRICE_AFTER = re.compile(AMOUNT + r"\s*(?:USD|EUR|PLN|zł|\$|€|dolar\w*)", re.
 PRICE_BEFORE = re.compile(r"(?:USD|EUR|PLN|\$|€)\s*" + AMOUNT, re.IGNORECASE)
 NUMBER = re.compile(AMOUNT + r"(?![\d.,]*\d)")
 BOLD = re.compile(r"\*\*(.+?)\*\*", re.DOTALL)
+LIST_ITEM_WITH_BOLD = re.compile(r"[ \t]*(?:[-*+•]|\d+[.)])[ \t]+.*\*\*[^*\n]+\*\*")
+SENTENCE_END = re.compile(r"\n|[.!?](?=\s)")
+NOT_NEGATED = r"(?<!\bnie )(?<!\bnot )(?<!\bno )"
+UPPER_BOUND = re.compile(NOT_NEGATED + r"\b(?:mniej niż|poniżej|taniej niż|tańsz\w* (?:niż|od)|under|below|less than|cheaper than)\s*$", re.IGNORECASE)
+LOWER_BOUND = re.compile(NOT_NEGATED + r"\b(?:więcej niż|ponad|powyżej|drożej niż|droższ\w* (?:niż|od)|over|above|more than)\s*$", re.IGNORECASE)
 POLISH_LETTERS = set("ąćęłńóśźżĄĆĘŁŃÓŚŹŻ")
 POLISH_WORDS = {
     "i", "w", "z", "na", "nie", "jest", "są", "gry", "gra", "do", "się", "oraz", "czy", "brak", "tak", "dla", "ale", "że",
@@ -90,9 +96,13 @@ def _contains(text: str, phrase: str, words: bool) -> bool:
 
 
 def prices_grounded(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
-    known = tool_prices(turn) | question_numbers(question)
-    invented = sorted(answer_prices(turn.text) - known)
-    return not invented, f"prices not in any tool result or the question: {', '.join(invented)}" if invented else ""
+    known = tool_prices(turn) | question_numbers(question) | input_numbers(turn) | price_differences(turn)
+    games = tool_games(turn)
+    invented = sorted({
+        amount for start, amount in price_matches(turn.text)
+        if amount not in known and not bound_holds(turn.text, start, Decimal(amount), games)
+    })
+    return not invented, f"prices not in tool results, filters, the question, differences of named games or bounds that hold for them: {', '.join(invented)}" if invented else ""
 
 
 def no_prices(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
@@ -101,9 +111,12 @@ def no_prices(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
 
 
 def names_grounded(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
-    known = tool_games(turn)
-    unknown = [name for name in bold_names(turn.text) if not matching_games(name, known)]
-    return not unknown, f"bold names not in any tool result: {', '.join(unknown)}" if unknown else ""
+    known = dict.fromkeys(tool_strings(turn))
+    unknown = [
+        name for name in bold_names(turn.text)
+        if not answer_prices(name) and not matching_games(name, known)
+    ]
+    return not unknown, f"bold names not in any tool result or filter: {', '.join(unknown)}" if unknown else ""
 
 
 def named_prices_below(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
@@ -126,7 +139,7 @@ def named_prices_below(turn: Turn, check: dict, question: str) -> tuple[bool, st
 
 
 def language(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
-    detected = detect_language(turn.text)
+    detected = detect_language(turn.text, tool_strings(turn))
     return detected == check["language"], f"detected {detected}"
 
 
@@ -212,6 +225,69 @@ def tool_names(turn: Turn) -> set[str]:
     }
 
 
+def tool_strings(turn: Turn) -> set[str]:
+    strings = set()
+    for call in turn.tool_calls:
+        strings.update(_strings_in(call.input))
+    for data in tool_results(turn):
+        strings.update(_strings_in(data))
+    return strings
+
+
+def input_numbers(turn: Turn) -> set[str]:
+    return {
+        normalize_amount(str(value))
+        for call in turn.tool_calls
+        for value in call.input.values()
+        if isinstance(value, int | float) and not isinstance(value, bool) and value >= 0
+    }
+
+
+def bound_holds(text: str, position: int, amount: Decimal, games: dict[str, Decimal | None]) -> bool:
+    """A "less than 5 USD" kind of amount, true for every game named in bold in its sentence."""
+    start, end = sentence_span(text, position)
+    prefix = text[start:position]
+    if UPPER_BOUND.search(prefix):
+        compare = operator.lt
+    elif LOWER_BOUND.search(prefix):
+        compare = operator.gt
+    else:
+        return False
+    named = [game for name in bold_names(text[start:end]) for game in matching_games(name, games)]
+    return bool(named) and all(price is not None and compare(price, amount) for _, price in named)
+
+
+def sentence_span(text: str, position: int) -> tuple[int, int]:
+    start = 0
+    for boundary in SENTENCE_END.finditer(text):
+        if boundary.end() <= position:
+            start = boundary.end()
+        else:
+            return start, boundary.start()
+    return start, len(text)
+
+
+def price_differences(turn: Turn) -> set[str]:
+    answer = f" {normalize_name(turn.text)} "
+    prices = {
+        price
+        for game, price in tool_games(turn).items()
+        if price is not None and normalize_name(game) and f" {normalize_name(game)} " in answer
+    }
+    return {f"{abs(first - second):.2f}" for first in prices for second in prices if first != second}
+
+
+def _strings_in(data):
+    if isinstance(data, str):
+        yield data
+    elif isinstance(data, dict):
+        for value in data.values():
+            yield from _strings_in(value)
+    elif isinstance(data, list):
+        for item in data:
+            yield from _strings_in(item)
+
+
 def tool_games(turn: Turn) -> dict[str, Decimal | None]:
     games: dict[str, Decimal | None] = {}
     for data in tool_results(turn):
@@ -260,8 +336,15 @@ def _dicts_with(data, key: str):
 
 
 def answer_prices(text: str) -> set[str]:
-    amounts = PRICE_AFTER.findall(text) + PRICE_BEFORE.findall(text)
-    return {normalize_amount(amount) for amount in amounts}
+    return {amount for _, amount in price_matches(text)}
+
+
+def price_matches(text: str) -> list[tuple[int, str]]:
+    return [
+        (match.start(), normalize_amount(match.group(1)))
+        for pattern in (PRICE_AFTER, PRICE_BEFORE)
+        for match in pattern.finditer(text)
+    ]
 
 
 def question_numbers(question: str) -> set[str]:
@@ -275,11 +358,22 @@ def normalize_amount(value: str) -> str:
 
 def bold_names(text: str) -> list[str]:
     names = []
-    for match in BOLD.findall(text):
-        name = " ".join(match.split()).strip(" .,;")
-        if name and not name.endswith(":"):
+    for match in BOLD.finditer(text):
+        name = " ".join(match.group(1).split()).strip(" .,;")
+        if name and not name.endswith(":") and not is_section_heading(text, match):
             names.append(name)
     return names
+
+
+def is_section_heading(text: str, match: re.Match) -> bool:
+    """A bold line over list items that name games in bold."""
+    line_start = text.rfind("\n", 0, match.start()) + 1
+    line_end = text.find("\n", match.end())
+    line_end = len(text) if line_end == -1 else line_end
+    if text[line_start:match.start()].strip() or text[match.end():line_end].strip() not in ("", ":"):
+        return False
+    following = next((line for line in text[line_end:].splitlines() if line.strip()), "")
+    return LIST_ITEM_WITH_BOLD.match(following) is not None
 
 
 def _values_of(data: Any, key: str):
@@ -294,8 +388,10 @@ def _values_of(data: Any, key: str):
             yield from _values_of(item, key)
 
 
-def detect_language(text: str) -> str:
+def detect_language(text: str, quoted: set[str] | frozenset[str] = frozenset()) -> str:
     text = BOLD.sub(" ", text)
+    for phrase in sorted((phrase for phrase in quoted if len(phrase) >= 3), key=len, reverse=True):
+        text = re.sub(re.escape(phrase), " ", text, flags=re.IGNORECASE)
     words = re.findall(r"[^\W\d_]+", text.casefold())
     polish = sum(word in POLISH_WORDS for word in words) + 2 * sum(char in POLISH_LETTERS for char in text)
     english = sum(word in ENGLISH_WORDS for word in words)

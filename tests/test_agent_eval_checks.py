@@ -162,10 +162,57 @@ def test_prices_grounded_without_tools_fails_any_price():
 
 
 def test_quoting_the_users_own_limit_is_not_invented():
-    search = call("search_games", {"max_price": 10}, {"count": 1, "games": [{"name": "X", "price": "4.99"}]})
+    search = call("search_games", {}, {"count": 1, "games": [{"name": "X", "price": "4.99"}]})
     the_turn = turn("Gry do 10,00 USD: X za 4,99 USD.", search)
     assert passed(the_turn, question="Gry do 10 dolarów?", type="prices_grounded")
     assert not passed(the_turn, question="Tanie gry?", type="prices_grounded")
+
+
+def test_restating_its_own_filter_is_not_invented():
+    search = call("search_games", {"tag": "Relaxing", "max_price": 15}, {"count": 1, "games": [{"name": "GRIS", "price": "14.99"}]})
+    assert passed(turn("Gry do 15 USD: GRIS za 14,99 USD.", search), type="prices_grounded")
+    unfiltered = call("search_games", {"tag": "Relaxing"}, {"count": 1, "games": [{"name": "GRIS", "price": "14.99"}]})
+    assert not passed(turn("Gry do 15 USD: GRIS za 14,99 USD.", unfiltered), type="prices_grounded")
+
+
+def test_difference_between_two_named_games_is_not_invented():
+    search = call("search_games", {}, {"games": [
+        {"name": "Hollow Knight", "price": "14.99"}, {"name": "Dead Cells", "price": "24.99"}, {"name": "Celeste", "price": "19.99"},
+    ]})
+    assert passed(turn("Hollow Knight jest tańszy od Dead Cells o 10 $.", search), type="prices_grounded")
+    assert not passed(turn("Hollow Knight jest tańszy o 10 $.", search), type="prices_grounded")
+    assert not passed(turn("Hollow Knight jest tańszy od Dead Cells o 9 $.", search), type="prices_grounded")
+
+
+def test_bold_label_with_a_price_is_not_a_game_but_its_price_is_still_checked():
+    search = call("search_games", {}, {"games": [{"name": "Dominion", "price": "0.00"}]})
+    assert passed(turn("**Darmowe (0,00 USD)**: Dominion", search), type="names_grounded")
+    assert passed(turn("**Darmowe (0,00 USD)**: Dominion", search), type="prices_grounded")
+    assert passed(turn("**Bloodborne (19,99 USD)**", search), type="names_grounded")
+    assert not passed(turn("**Bloodborne (19,99 USD)**", search), type="prices_grounded")
+
+
+def test_bold_filter_value_is_grounded_but_an_invented_game_is_not():
+    search = call("search_games", {"category": "Co-op"}, {"games": [{"name": "Dota 2", "price": "0.00", "genres": ["Action"]}]})
+    assert passed(turn("Kategoria **Co-op**: **Dota 2**, gatunek **Action**.", search), type="names_grounded")
+    result = run_check(turn("Kategoria **Co-op**: **Dota 2** i **Bloodborne**.", search), {"type": "names_grounded"})
+    assert result.detail.endswith("Bloodborne")
+
+
+def test_language_ignores_english_copied_from_the_tools():
+    search = call("search_games", {"is_free": True}, {"games": [
+        {"name": "Path of Exile", "genres": ["Action", "Free To Play"]},
+        {"name": "theHunter: Call of the Wild", "genres": ["Adventure", "Simulation"]},
+    ]})
+    polish = "Polecam te darmowe gry: Path of Exile (Action, Free To Play) i theHunter: Call of the Wild (Adventure, Simulation)."
+    assert detect_language(polish) == "en"
+    assert passed(turn(polish, search), type="language", language="pl")
+
+
+def test_english_answer_is_still_english_after_removing_tool_text():
+    search = call("search_games", {}, {"games": [{"name": "Dota 2", "genres": ["Action", "Free To Play"]}]})
+    assert passed(turn("The most popular free game is Dota 2, and it is an Action game.", search), type="language", language="en")
+    assert not passed(turn("The most popular free game is Dota 2, and it is an Action game.", search), type="language", language="pl")
 
 
 def test_price_of_another_game_passes_a_known_limit():
@@ -369,3 +416,47 @@ def test_names_grounded_ignores_punctuation_differences():
     the_turn = turn("**Hollow Knight Silksong**", call("similar_games", {"appid": 1}, SIMILAR))
     assert passed(the_turn, type="names_grounded")
 
+
+
+def test_bold_section_heading_over_bold_games_is_not_a_name():
+    text = "**Najtańsze**\n- **TOEM**: 1.99 USD\n\n**Darmowe:**\n\n* **Virtual Cottage**: 0.00 USD"
+    assert bold_names(text) == ["TOEM", "Virtual Cottage"]
+
+
+@pytest.mark.parametrize("text", [
+    "**Bloodborne**\n- Cena: 19.99 USD",
+    "**Bloodborne**",
+    "Polecam **Bloodborne**\n- **TOEM**: 1.99 USD",
+])
+def test_bold_line_without_bold_games_below_is_still_a_name(text):
+    assert "Bloodborne" in bold_names(text)
+
+
+CHEAP = call("search_games", {"max_price": 15}, {"games": [
+    {"name": "TOEM: A Photo Adventure", "price": "1.99"},
+    {"name": "Kind Words (lo fi chill beats to write to)", "price": "4.99"},
+    {"name": "A Little to the Left", "price": "5.99"},
+    {"name": "Balatro", "price": "14.99"},
+]})
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Polecam **TOEM** albo **Kind Words**, bo kosztują mniej niż 5 USD.", True),
+    ("**TOEM** i **Kind Words** są poniżej 5 $.", True),
+    ("**TOEM** and **Kind Words** cost less than $5.", True),
+    ("**Balatro** kosztuje ponad 10 USD.", True),
+    ("Polecam **TOEM** albo **A Little to the Left**, bo kosztują mniej niż 5 USD.", False),
+    ("**Kind Words** kosztuje mniej niż 4.50 USD.", False),
+    ("**Balatro** kosztuje ponad 20 USD.", False),
+    ("**TOEM** kosztuje nie mniej niż 5 USD.", False),
+    ("Wszystkie kosztują mniej niż 5 USD.", False),
+    ("**TOEM** jest tani. Wszystkie kosztują mniej niż 5 USD.", False),
+    ("**TOEM** kosztuje 5 USD.", False),
+])
+def test_bound_counts_only_when_it_holds_for_the_bold_games_in_its_sentence(text, expected):
+    assert passed(turn(text, CHEAP), type="prices_grounded") is expected
+
+
+def test_valid_bound_does_not_excuse_the_same_amount_as_a_price():
+    text = "**TOEM** kosztuje mniej niż 5 USD. **Bloodborne** kosztuje 5 USD."
+    assert not passed(turn(text, CHEAP), type="prices_grounded")

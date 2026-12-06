@@ -90,7 +90,7 @@ def test_failed_check_keeps_its_detail():
     assert result["passed"] is False
     failed = [check for check in result["checks"] if not check["passed"]]
     assert [(check["type"], check["detail"]) for check in failed] == [
-        ("prices_grounded", "prices not in any tool result or the question: 19.99"),
+        ("prices_grounded", "prices not in tool results, filters, the question, differences of named games or bounds that hold for them: 19.99"),
     ]
 
 
@@ -244,7 +244,7 @@ def test_table_row_and_failure_report():
     fake = FakeAnthropic(*search_then_answer("Balatro kosztuje 19,99 USD i jest w katalogu."))
     result = run_eval(fake, FakeCatalog().client, [SEARCH_CASE], config())
     assert table_row(result) == "| prompt v2, fake-model | 67% (2/3) | 0% (0/1) | 0 | 1.0 | 5600 |"
-    assert failure_report(result) == ["balatro-price #1: prices_grounded: prices not in any tool result or the question: 19.99"]
+    assert failure_report(result) == ["balatro-price #1: prices_grounded: prices not in tool results, filters, the question, differences of named games or bounds that hold for them: 19.99"]
 
 
 @pytest.mark.parametrize("cases, message_part", [
