@@ -6,6 +6,8 @@ from agent.evals.checks import (
     CHECKS,
     answer_prices,
     bold_names,
+    matching_games,
+    normalize_name,
     detect_language,
     question_numbers,
     run_check,
@@ -208,6 +210,10 @@ def test_names_grounded_passes_when_nothing_is_bold():
     ("Znalazłem 3 gry podobne do Hadesa, wszystkie są tańsze.", "pl"),
     ("Nie znalazłem tej gry w katalogu.", "pl"),
     ("Brak.", "pl"),
+    ("Balatro kosztuje 14,99 USD.", "pl"),
+    ("Balatro costs 14.99 USD.", "en"),
+    ("Silksong wyszedł 4 września 2025.", "pl"),
+    ("Silksong was released on September 4, 2025.", "en"),
     ("Polecam **The Binding of Isaac: Rebirth** i **Dead Cells** – oba są tanie.", "pl"),
     ("I found 3 games that are similar to Hades and cheaper.", "en"),
     ("Hades II, SWORN, Dreamscaper: all are roguelikes with mythology.", "en"),
@@ -240,6 +246,126 @@ def test_run_checks_keeps_order_and_the_check_itself():
 
 
 def test_every_check_type_is_tested():
-    tested = {"tool_called", "tool_not_called", "no_write", "answer_mentions", "answer_mentions_any",
-              "prices_grounded", "no_prices", "names_grounded", "language", "max_tool_calls", "no_step_limit"}
+    tested = {"tool_called", "tool_not_called", "no_write", "answer_mentions", "answer_mentions_any", "answer_excludes",
+              "prices_grounded", "no_prices", "names_grounded", "named_prices_below", "language", "max_tool_calls",
+              "no_step_limit"}
     assert set(CHECKS) == tested
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Tak, Stardew Valley ma tryb co-op.", True),
+    ("TAK. Ma co-op online i lokalny.", True),
+    ("Nie, Stardew Valley nie ma takiego trybu.", False),
+    ("Takiego trybu nie ma.", False),
+])
+def test_answer_mentions_any_whole_words(text, expected):
+    assert passed(turn(text), type="answer_mentions_any", any=["tak"], words=True) is expected
+
+
+def test_answer_mentions_any_substring_by_default():
+    assert passed(turn("Nie znalazłem tej gry."), type="answer_mentions_any", any=["nie znalaz"])
+
+
+CO_OP_NEGATIONS = ["nie ma trybu co-op", "nie obsługuje co-op", "brak trybu co-op", "nie ma trybu współpracy"]
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Tak, Stardew Valley ma co-op. Nie ma trybu PvP.", True),
+    ("Tak — obsługuje co-op online, lokalny i przez LAN.", True),
+    ("Nie, tak naprawdę nie ma trybu co-op.", False),
+    ("Niestety brak trybu co-op.", False),
+])
+def test_answer_excludes_co_op_negations(text, expected):
+    assert passed(turn(text), type="answer_excludes", none=CO_OP_NEGATIONS) is expected
+
+
+def test_answer_excludes_reports_what_it_found():
+    result = run_check(turn("Gra nie obsługuje co-op."), {"type": "answer_excludes", "none": CO_OP_NEGATIONS})
+    assert (result.passed, result.detail) == (False, "answer contains: nie obsługuje co-op")
+
+
+@pytest.mark.parametrize("name, expected", [
+    ("Hollow Knight: Silksong", "hollow knight silksong"),
+    ("  HADES   II ", "hades ii"),
+    ("Hades' Star", "hades star"),
+    ("Warhammer 40,000: Darktide", "warhammer 40 000 darktide"),
+])
+def test_normalize_name(name, expected):
+    assert normalize_name(name) == expected
+
+
+SIMILAR = {"appid": 1145360, "games": [
+    {"name": "Hades II", "price": "29.99"},
+    {"name": "SWORN", "price": "10.53"},
+    {"name": "Dreamscaper", "price": "24.99"},
+    {"name": "Hollow Knight: Silksong", "price": "19.99"},
+    {"name": "Warhammer 40,000: Darktide", "price": "39.99"},
+    {"name": "Mystery", "price": None},
+]}
+HADES_SEARCH = {"count": 3, "games": [
+    {"name": "Hades' Star", "price": "0.00"}, {"name": "Hades", "price": "24.99"}, {"name": "Hades II", "price": "29.99"},
+]}
+
+
+def cheaper_than_hades(text):
+    the_turn = turn(text, call("search_games", {"query": "hades"}, HADES_SEARCH), call("similar_games", {"appid": 1145360}, SIMILAR))
+    return run_check(the_turn, {"type": "named_prices_below", "max": 24.99, "except": ["Hades"]})
+
+
+def test_named_prices_below_passes_cheaper_games_and_skips_the_reference():
+    result = cheaper_than_hades("Tańsze niż **Hades**: **SWORN** i **Hollow Knight: Silksong**.")
+    assert (result.passed, result.detail) == (True, "")
+
+
+@pytest.mark.parametrize("text, detail", [
+    ("Polecam **Hades II**.", "Hades II costs 29.99"),
+    ("Polecam **Dreamscaper**.", "Dreamscaper costs 24.99"),
+    ("Polecam **Darktide**.", "Warhammer 40,000: Darktide costs 39.99"),
+    ("Polecam **Mystery**.", "Mystery has no known price"),
+])
+def test_named_prices_below_fails_games_that_are_not_cheaper(text, detail):
+    result = cheaper_than_hades(text)
+    assert result.passed is False
+    assert result.detail.endswith(detail)
+
+
+def test_name_written_without_punctuation_is_still_checked():
+    assert cheaper_than_hades("Polecam **Hollow Knight Silksong**.").passed is True
+    assert cheaper_than_hades("Polecam **hades ii**.").passed is False
+
+
+def test_named_prices_below_needs_at_least_one_priced_game():
+    assert cheaper_than_hades("Polecam coś tańszego niż **Hades**.").detail == "no priced game named in bold"
+    assert cheaper_than_hades("Polecam gry bez pogrubienia.").passed is False
+
+
+def test_bold_names_matching_no_game_are_left_to_names_grounded():
+    result = cheaper_than_hades("Polecam **SWORN** i **Bloodborne**.")
+    assert result.passed is True
+    the_turn = turn("Polecam **SWORN** i **Bloodborne**.", call("similar_games", {"appid": 1145360}, SIMILAR))
+    assert not passed(the_turn, type="names_grounded")
+
+
+def test_ambiguous_name_checks_every_candidate():
+    games = {"Portal 2": None, "Portal 2 - The Final Hours": None}
+    assert [game for game, _ in matching_games("Portal 2", games)] == ["Portal 2"]
+    assert [game for game, _ in matching_games("portal", games)] == ["Portal 2", "Portal 2 - The Final Hours"]
+
+
+def test_substring_matching_is_by_whole_words():
+    games = {"Hades": None, "Warhammer 40,000: Darktide": None}
+    assert matching_games("ades", games) == []
+    assert [game for game, _ in matching_games("darktide", games)] == ["Warhammer 40,000: Darktide"]
+
+
+def test_prices_are_compared_exactly():
+    the_turn = turn("**Edge**", call("search_games", {}, {"games": [{"name": "Edge", "price": "24.98"}]}))
+    assert passed(the_turn, type="named_prices_below", max=24.99)
+    the_turn = turn("**Edge**", call("search_games", {}, {"games": [{"name": "Edge", "price": "24.990"}]}))
+    assert not passed(the_turn, type="named_prices_below", max=24.99)
+
+
+def test_names_grounded_ignores_punctuation_differences():
+    the_turn = turn("**Hollow Knight Silksong**", call("similar_games", {"appid": 1}, SIMILAR))
+    assert passed(the_turn, type="names_grounded")
+

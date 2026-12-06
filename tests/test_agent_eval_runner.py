@@ -253,6 +253,8 @@ def test_table_row_and_failure_report():
     ([{"id": "a", "question": "q", "checks": []}], "at least one check"),
     ([{"id": "a", "question": "q", "checks": [{"type": "vibes"}]}], "unknown check type"),
     ([{"id": "a", "question": "q", "checks": [{"type": "tool_called", "tool": "delete_everything"}]}], "unknown tool"),
+    ([{"id": "a", "question": "q", "checks": [{"type": "tool_called", "tool": "search_games", "where": [{"querry": "x"}]}]}], "no parameter 'querry'"),
+    ([{"id": "a", "question": "q", "checks": [{"type": "tool_called", "tool": "search_games", "where": [{"tag": {"like": "x"}}]}]}], "unknown matcher"),
 ])
 def test_invalid_cases_are_rejected_before_any_api_call(cases, message_part):
     with pytest.raises(ValueError, match=message_part):

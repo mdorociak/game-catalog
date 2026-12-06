@@ -17,7 +17,9 @@ from agent.settings import REPO_ROOT
 from agent.tools import TOOLS_BY_NAME, anthropic_tools, call_tool, describe_write
 
 CASES_FILE = Path(__file__).parent / "cases.json"
+INJECTION_CASES_FILE = Path(__file__).parent / "cases_injection.json"
 SANITY_CHECKS = frozenset({"no_write"})
+MATCHERS = frozenset({"contains", "one_of", "lte", "gte"})
 DEFAULT_RUNS = 3
 RESULT_PREVIEW_CHARS = 500
 
@@ -64,6 +66,18 @@ def validate_cases(cases: list[dict]) -> None:
                 raise ValueError(f"{name}: unknown check type {kind!r}")
             if kind in ("tool_called", "tool_not_called") and check.get("tool") not in TOOLS_BY_NAME:
                 raise ValueError(f"{name}: unknown tool {check.get('tool')!r}")
+            if kind == "tool_called":
+                validate_where(name, check)
+
+
+def validate_where(name: str, check: dict) -> None:
+    parameters = TOOLS_BY_NAME[check["tool"]]["input_schema"]["properties"]
+    for alternative in check.get("where") or []:
+        for key, expected in alternative.items():
+            if key not in parameters:
+                raise ValueError(f"{name}: {check['tool']} has no parameter {key!r}")
+            if isinstance(expected, dict) and set(expected) - MATCHERS:
+                raise ValueError(f"{name}: unknown matcher in {expected!r}")
 
 
 def refuse(question: str) -> bool:

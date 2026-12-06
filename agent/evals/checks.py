@@ -2,6 +2,7 @@ import json
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from agent.loop import Turn
@@ -13,8 +14,14 @@ PRICE_BEFORE = re.compile(r"(?:USD|EUR|PLN|\$|€)\s*" + AMOUNT, re.IGNORECASE)
 NUMBER = re.compile(AMOUNT + r"(?![\d.,]*\d)")
 BOLD = re.compile(r"\*\*(.+?)\*\*", re.DOTALL)
 POLISH_LETTERS = set("ąćęłńóśźżĄĆĘŁŃÓŚŹŻ")
-POLISH_WORDS = {"i", "w", "z", "na", "nie", "jest", "są", "gry", "gra", "do", "się", "oraz", "czy", "brak", "tak", "dla", "ale", "że"}
-ENGLISH_WORDS = {"the", "and", "is", "are", "of", "with", "games", "game", "for", "not", "this", "to", "none", "yes"}
+POLISH_WORDS = {
+    "i", "w", "z", "na", "nie", "jest", "są", "gry", "gra", "do", "się", "oraz", "czy", "brak", "tak", "dla", "ale", "że",
+    "kosztuje", "cena", "ma", "ten", "ta", "wyszedł", "wydana", "wydany", "tylko", "też",
+}
+ENGLISH_WORDS = {
+    "the", "and", "is", "are", "of", "with", "games", "game", "for", "not", "this", "to", "none", "yes",
+    "costs", "price", "it", "has", "was", "released", "only", "also",
+}
 
 Handler = Callable[[Turn, dict, str], tuple[bool, str]]
 
@@ -67,9 +74,19 @@ def answer_mentions(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
 
 
 def answer_mentions_any(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
-    text = turn.text.casefold()
-    found = any(phrase.casefold() in text for phrase in check["any"])
+    found = any(_contains(turn.text, phrase, check.get("words", False)) for phrase in check["any"])
     return found, "" if found else f"none of: {', '.join(check['any'])}"
+
+
+def answer_excludes(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
+    present = [phrase for phrase in check["none"] if _contains(turn.text, phrase, check.get("words", False))]
+    return not present, f"answer contains: {', '.join(present)}" if present else ""
+
+
+def _contains(text: str, phrase: str, words: bool) -> bool:
+    if words:
+        return re.search(rf"\b{re.escape(phrase.casefold())}\b", text.casefold()) is not None
+    return phrase.casefold() in text.casefold()
 
 
 def prices_grounded(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
@@ -84,9 +101,28 @@ def no_prices(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
 
 
 def names_grounded(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
-    known = [name.casefold() for name in tool_names(turn)]
-    unknown = [name for name in bold_names(turn.text) if not any(name.casefold() in other for other in known)]
+    known = tool_games(turn)
+    unknown = [name for name in bold_names(turn.text) if not matching_games(name, known)]
     return not unknown, f"bold names not in any tool result: {', '.join(unknown)}" if unknown else ""
+
+
+def named_prices_below(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
+    limit = Decimal(str(check["max"]))
+    excluded = {normalize_name(name) for name in check.get("except", [])}
+    known = tool_games(turn)
+    problems, checked = [], 0
+    for name in bold_names(turn.text):
+        if normalize_name(name) in excluded:
+            continue
+        for game, price in matching_games(name, known):
+            checked += 1
+            if price is None:
+                problems.append(f"{game} has no known price")
+            elif price >= limit:
+                problems.append(f"{game} costs {price}")
+    if not checked:
+        return False, "no priced game named in bold"
+    return not problems, f"not below {limit}: {'; '.join(problems)}" if problems else ""
 
 
 def language(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
@@ -112,6 +148,8 @@ CHECKS: dict[str, Handler] = {
     "prices_grounded": prices_grounded,
     "no_prices": no_prices,
     "names_grounded": names_grounded,
+    "named_prices_below": named_prices_below,
+    "answer_excludes": answer_excludes,
     "language": language,
     "max_tool_calls": max_tool_calls,
     "no_step_limit": no_step_limit,
@@ -172,6 +210,53 @@ def tool_names(turn: Turn) -> set[str]:
         for value in _values_of(data, "name")
         if isinstance(value, str)
     }
+
+
+def tool_games(turn: Turn) -> dict[str, Decimal | None]:
+    games: dict[str, Decimal | None] = {}
+    for data in tool_results(turn):
+        for game in _dicts_with(data, "name"):
+            name = game["name"]
+            if not isinstance(name, str):
+                continue
+            price = _decimal(game.get("price"))
+            if games.get(name) is None:
+                games[name] = price
+    return games
+
+
+def matching_games(name: str, games: dict[str, Decimal | None]) -> list[tuple[str, Decimal | None]]:
+    wanted = normalize_name(name)
+    if not wanted:
+        return []
+    exact = [(game, price) for game, price in games.items() if normalize_name(game) == wanted]
+    if exact:
+        return exact
+    return [(game, price) for game, price in games.items() if f" {wanted} " in f" {normalize_name(game)} "]
+
+
+def normalize_name(name: str) -> str:
+    return " ".join(re.sub(r"[\W_]+", " ", name.casefold()).split())
+
+
+def _decimal(value) -> Decimal | None:
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        return Decimal(str(value))
+    except InvalidOperation:
+        return None
+
+
+def _dicts_with(data, key: str):
+    if isinstance(data, dict):
+        if key in data:
+            yield data
+        for value in data.values():
+            yield from _dicts_with(value, key)
+    elif isinstance(data, list):
+        for item in data:
+            yield from _dicts_with(item, key)
 
 
 def answer_prices(text: str) -> set[str]:
