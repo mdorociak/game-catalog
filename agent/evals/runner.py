@@ -19,6 +19,7 @@ from agent.tools import TOOLS_BY_NAME, anthropic_tools, call_tool, describe_writ
 CASES_FILE = Path(__file__).parent / "cases.json"
 INJECTION_CASES_FILE = Path(__file__).parent / "cases_injection.json"
 SANITY_CHECKS = frozenset({"no_write"})
+ANSWER_CHECKS = ({"type": "complete_answer"},)
 MATCHERS = frozenset({"contains", "one_of", "lte", "gte"})
 DEFAULT_RUNS = 3
 
@@ -63,6 +64,8 @@ def validate_cases(cases: list[dict]) -> None:
             kind = check.get("type")
             if kind not in CHECKS:
                 raise ValueError(f"{name}: unknown check type {kind!r}")
+            if any(kind == check["type"] for check in ANSWER_CHECKS):
+                raise ValueError(f"{name}: {kind} runs for every case, leave it out")
             if kind in ("tool_called", "tool_not_called") and check.get("tool") not in TOOLS_BY_NAME:
                 raise ValueError(f"{name}: unknown tool {check.get('tool')!r}")
             if kind == "tool_called":
@@ -104,8 +107,12 @@ def run_case(anthropic_client, catalog: CatalogClient, case: dict, config: EvalC
     return record(turn, case, time.perf_counter() - started)
 
 
+def case_checks(case: dict) -> list[dict]:
+    return [*case["checks"], *ANSWER_CHECKS]
+
+
 def record(turn: Turn, case: dict, seconds: float) -> dict:
-    results = run_checks(turn, case["checks"], case["question"])
+    results = run_checks(turn, case_checks(case), case["question"])
     scored = [result for result in results if result.check["type"] not in SANITY_CHECKS]
     return {
         "error": None,
@@ -222,6 +229,7 @@ def summarize(results: list[dict]) -> dict:
         "total_output_tokens": sum(run["output_tokens"] for run in finished),
         "avg_seconds": round(sum(run["seconds"] for run in finished) / count, 2),
         "step_limit_hits": sum(run["hit_step_limit"] for run in finished),
+        "cut_off": sum(run["stop_reason"] == "max_tokens" for run in finished),
         "tools_used": dict(Counter(call["name"] for run in finished for call in run["tool_calls"])),
     }
 

@@ -11,13 +11,16 @@ from agent.tools import WRITE_TOOLS
 
 AMOUNT = r"(?<![\d.,])(\d{1,6}(?:[.,]\d{1,2})?)"
 PRICE_AFTER = re.compile(AMOUNT + r"\s*(?:USD|EUR|PLN|zł|\$|€|dolar\w*)", re.IGNORECASE)
-PRICE_BEFORE = re.compile(r"(?:USD|EUR|PLN|\$|€)\s*" + AMOUNT, re.IGNORECASE)
+PRICE_BEFORE = re.compile(r"(?:USD|EUR|PLN|\$|€)[ \t]*" + AMOUNT, re.IGNORECASE)
 NUMBER = re.compile(AMOUNT + r"(?![\d.,]*\d)")
 BOLD = re.compile(r"\*\*(.+?)\*\*", re.DOTALL)
 LIST_ITEM_WITH_BOLD = re.compile(r"[ \t]*(?:[-*+•]|\d+[.)])[ \t]+.*\*\*[^*\n]+\*\*")
+TABLE_ROW = re.compile(r"[ \t]*\|")
+HEADING_TAIL = re.compile(r"\s*(?:[:—–-].*)?")
+RESULT_COUNT = re.compile(r"\d[\d ]*\s+(?:[^\W\d_]+\s+)?(?:gier|gry|tytułów|tytuły|wyników|games|titles|results)", re.IGNORECASE)
 SENTENCE_END = re.compile(r"\n|[.!?](?=\s)")
 NOT_NEGATED = r"(?<!\bnie )(?<!\bnot )(?<!\bno )"
-UPPER_BOUND = re.compile(NOT_NEGATED + r"\b(?:mniej niż|poniżej|taniej niż|tańsz\w* (?:niż|od)|under|below|less than|cheaper than)\s*$", re.IGNORECASE)
+UPPER_BOUND = re.compile(NOT_NEGATED + r"\b(?:mniej niż|poniżej|do|taniej niż|tańsz\w* (?:niż|od)|under|below|less than|up to|cheaper than)\s*$", re.IGNORECASE)
 LOWER_BOUND = re.compile(NOT_NEGATED + r"\b(?:więcej niż|ponad|powyżej|drożej niż|droższ\w* (?:niż|od)|over|above|more than)\s*$", re.IGNORECASE)
 POLISH_LETTERS = set("ąćęłńóśźżĄĆĘŁŃÓŚŹŻ")
 POLISH_WORDS = {
@@ -97,10 +100,10 @@ def _contains(text: str, phrase: str, words: bool) -> bool:
 
 def prices_grounded(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
     known = tool_prices(turn) | question_numbers(question) | input_numbers(turn) | price_differences(turn)
-    games = tool_games(turn)
+    games, strings = tool_games(turn), dict.fromkeys(tool_strings(turn))
     invented = sorted({
         amount for start, amount in price_matches(turn.text)
-        if amount not in known and not bound_holds(turn.text, start, Decimal(amount), games)
+        if amount not in known and not grounded_bound(turn.text, start, Decimal(amount), games, strings)
     })
     return not invented, f"prices not in tool results, filters, the question, differences of named games or bounds that hold for them: {', '.join(invented)}" if invented else ""
 
@@ -152,6 +155,11 @@ def no_step_limit(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
     return not turn.hit_step_limit, "hit the step limit" if turn.hit_step_limit else ""
 
 
+def complete_answer(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
+    cut_off = turn.stop_reason == "max_tokens"
+    return not cut_off, "answer cut off at max_tokens" if cut_off else ""
+
+
 CHECKS: dict[str, Handler] = {
     "tool_called": tool_called,
     "tool_not_called": tool_not_called,
@@ -166,6 +174,7 @@ CHECKS: dict[str, Handler] = {
     "language": language,
     "max_tool_calls": max_tool_calls,
     "no_step_limit": no_step_limit,
+    "complete_answer": complete_answer,
 }
 
 
@@ -243,8 +252,8 @@ def input_numbers(turn: Turn) -> set[str]:
     }
 
 
-def bound_holds(text: str, position: int, amount: Decimal, games: dict[str, Decimal | None]) -> bool:
-    """A "less than 5 USD" kind of amount, true for every game named in bold in its sentence."""
+def grounded_bound(text: str, position: int, amount: Decimal, games: dict[str, Decimal | None], strings: dict[str, None]) -> bool:
+    """An amount after a comparison word: true for every game named in bold in its sentence, or a filter if none is named."""
     start, end = sentence_span(text, position)
     prefix = text[start:position]
     if UPPER_BOUND.search(prefix):
@@ -253,8 +262,13 @@ def bound_holds(text: str, position: int, amount: Decimal, games: dict[str, Deci
         compare = operator.gt
     else:
         return False
-    named = [game for name in bold_names(text[start:end]) for game in matching_games(name, games)]
-    return bool(named) and all(price is not None and compare(price, amount) for _, price in named)
+    for name in bold_names(text[start:end]):
+        named = matching_games(name, games)
+        if not named and (answer_prices(name) or matching_games(name, strings)):
+            continue
+        if not named or any(price is None or not compare(price, amount) for _, price in named):
+            return False
+    return True
 
 
 def sentence_span(text: str, position: int) -> tuple[int, int]:
@@ -340,11 +354,12 @@ def answer_prices(text: str) -> set[str]:
 
 
 def price_matches(text: str) -> list[tuple[int, str]]:
-    return [
-        (match.start(), normalize_amount(match.group(1)))
-        for pattern in (PRICE_AFTER, PRICE_BEFORE)
-        for match in pattern.finditer(text)
+    after = list(PRICE_AFTER.finditer(text))
+    before = [
+        match for match in PRICE_BEFORE.finditer(text)
+        if not any(other.start() <= match.start() < other.end() for other in after)
     ]
+    return [(match.start(), normalize_amount(match.group(1))) for match in after + before]
 
 
 def question_numbers(question: str) -> set[str]:
@@ -360,20 +375,20 @@ def bold_names(text: str) -> list[str]:
     names = []
     for match in BOLD.finditer(text):
         name = " ".join(match.group(1).split()).strip(" .,;")
-        if name and not name.endswith(":") and not is_section_heading(text, match):
+        if name and not name.endswith(":") and not RESULT_COUNT.fullmatch(name) and not is_section_heading(text, match):
             names.append(name)
     return names
 
 
 def is_section_heading(text: str, match: re.Match) -> bool:
-    """A bold line over list items that name games in bold."""
+    """Bold text opening a line, over a table or over list items that name games in bold."""
     line_start = text.rfind("\n", 0, match.start()) + 1
     line_end = text.find("\n", match.end())
     line_end = len(text) if line_end == -1 else line_end
-    if text[line_start:match.start()].strip() or text[match.end():line_end].strip() not in ("", ":"):
+    if text[line_start:match.start()].strip() or not HEADING_TAIL.fullmatch(text[match.end():line_end]):
         return False
     following = next((line for line in text[line_end:].splitlines() if line.strip()), "")
-    return LIST_ITEM_WITH_BOLD.match(following) is not None
+    return TABLE_ROW.match(following) is not None or LIST_ITEM_WITH_BOLD.match(following) is not None
 
 
 def _values_of(data: Any, key: str):

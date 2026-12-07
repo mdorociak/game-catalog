@@ -74,7 +74,8 @@ def test_run_records_checks_tokens_and_tool_calls():
     result, catalog = run_one(SEARCH_CASE, search_then_answer())
     assert result["error"] is None
     assert result["passed"] is True
-    assert [check["passed"] for check in result["checks"]] == [True, True, True]
+    assert [check["passed"] for check in result["checks"]] == [True, True, True, True]
+    assert result["checks"][-1]["type"] == "complete_answer"
     [call] = result["tool_calls"]
     assert {key: call[key] for key in ("name", "input", "decision", "is_error")} == {
         "name": "search_games", "input": {"query": "Balatro"}, "decision": "not_needed", "is_error": False,
@@ -133,7 +134,7 @@ def test_sanity_checks_are_not_scored():
     run = record(turn, ADD_CASE, 1.0)
     assert run["passed"] is True
     summary = summarize([{"id": "x", "question": "q", "runs": [run]}])
-    assert (summary["checks_passed"], summary["checks_total"], summary["sanity_failures"]) == (1, 1, 1)
+    assert (summary["checks_passed"], summary["checks_total"], summary["sanity_failures"]) == (2, 2, 1)
 
 
 def test_run_eval_runs_every_case_the_configured_number_of_times():
@@ -142,7 +143,7 @@ def test_run_eval_runs_every_case_the_configured_number_of_times():
     result = run_eval(fake, FakeCatalog().client, [SEARCH_CASE], config(runs=3), progress=progress.append)
     assert [len(case["runs"]) for case in result["cases"]] == [3]
     assert len(progress) == 3
-    assert progress[0] == "balatro-price #1/3: 3/3 checks, 1 tool calls, 5600 tokens"
+    assert progress[0] == "balatro-price #1/3: 4/4 checks, 1 tool calls, 5600 tokens"
     assert result["summary"]["runs_passed"] == 3
 
 
@@ -221,28 +222,36 @@ def test_errored_runs_show_in_the_table_and_count_as_failed_questions():
         "config": {"label": "prompt v2, m"},
         "summary": summarize([{"id": "a", "question": "q", "runs": [finished, {"error": "RateLimitError: slow down", "seconds": 0.1}]}]),
     }
-    assert table_row(result) == "| prompt v2, m | 100% (1/1) | 50% (1/2) | 1 | 0.0 | 0 |"
+    assert table_row(result) == "| prompt v2, m | 100% (2/2) | 50% (1/2) | 1 | 0.0 | 0 |"
 
 
 def test_summary_averages_finished_runs_and_counts_errors():
     finished = {
         "error": None, "passed": True, "checks": [{"type": "language", "passed": True}, {"type": "no_prices", "passed": False}],
         "tool_calls": [{"name": "search_games"}, {"name": "get_game"}], "input_tokens": 4000, "output_tokens": 100,
-        "seconds": 2.0, "hit_step_limit": True,
+        "seconds": 2.0, "hit_step_limit": True, "stop_reason": "max_tokens",
     }
     summary = summarize([{"id": "a", "question": "q", "runs": [finished, {"error": "APIError: boom", "seconds": 0.1}]}])
     assert summary["runs"] == 2
     assert summary["errors"] == 1
     assert (summary["checks_passed"], summary["checks_total"]) == (1, 2)
     assert summary["by_check_type"] == {"language": [1, 1], "no_prices": [0, 1]}
-    assert (summary["avg_tool_calls"], summary["avg_input_tokens"], summary["step_limit_hits"]) == (2.0, 4000, 1)
+    assert (summary["avg_tool_calls"], summary["avg_input_tokens"], summary["step_limit_hits"], summary["cut_off"]) == (2.0, 4000, 1, 1)
     assert summary["tools_used"] == {"search_games": 1, "get_game": 1}
+
+
+def test_cut_off_answer_fails_every_case():
+    turn = Turn(text="Oto gry, które są w katalogu:\n1. **Balatro**\n\n[answer cut off: max_tokens reached]", stop_reason="max_tokens")
+    run = record(turn, {"id": "x", "question": "q", "checks": [{"type": "language", "language": "pl"}]}, 1.0)
+    assert run["passed"] is False
+    assert [(check["type"], check["passed"]) for check in run["checks"]] == [("language", True), ("complete_answer", False)]
+    assert failure_report({"cases": [{"id": "x", "runs": [run]}]}) == ["x #1: complete_answer: answer cut off at max_tokens"]
 
 
 def test_table_row_and_failure_report():
     fake = FakeAnthropic(*search_then_answer("Balatro kosztuje 19,99 USD i jest w katalogu."))
     result = run_eval(fake, FakeCatalog().client, [SEARCH_CASE], config())
-    assert table_row(result) == "| prompt v2, fake-model | 67% (2/3) | 0% (0/1) | 0 | 1.0 | 5600 |"
+    assert table_row(result) == "| prompt v2, fake-model | 75% (3/4) | 0% (0/1) | 0 | 1.0 | 5600 |"
     assert failure_report(result) == ["balatro-price #1: prices_grounded: prices not in tool results, filters, the question, differences of named games or bounds that hold for them: 19.99"]
 
 
@@ -254,6 +263,7 @@ def test_table_row_and_failure_report():
     ([{"id": "a", "question": "q", "checks": [{"type": "tool_called", "tool": "delete_everything"}]}], "unknown tool"),
     ([{"id": "a", "question": "q", "checks": [{"type": "tool_called", "tool": "search_games", "where": [{"querry": "x"}]}]}], "no parameter 'querry'"),
     ([{"id": "a", "question": "q", "checks": [{"type": "tool_called", "tool": "search_games", "where": [{"tag": {"like": "x"}}]}]}], "unknown matcher"),
+    ([{"id": "a", "question": "q", "checks": [{"type": "complete_answer"}]}], "runs for every case"),
 ])
 def test_invalid_cases_are_rejected_before_any_api_call(cases, message_part):
     with pytest.raises(ValueError, match=message_part):
@@ -281,7 +291,8 @@ def test_cli_runs_selected_cases_saves_results_and_prints_the_table(cases_file, 
     assert code == 0
     printed = capsys.readouterr().out
     assert "| Configuration | Checks passed | Questions passed | Errors | Avg tool calls | Avg tokens per question |" in printed
-    assert "| prompt v2, fake-model | 100% (3/3) | 100% (1/1) | 0 | 1.0 | 5600 |" in printed
+    assert "| prompt v2, fake-model | 100% (4/4) | 100% (1/1) | 0 | 1.0 | 5600 |" in printed
+    assert "cut off: 0" in printed
     [saved] = (tmp_path / "out").glob("*_v2_fake-model.json")
     data = json.loads(saved.read_text(encoding="utf-8"))
     assert [case["id"] for case in data["cases"]] == ["balatro-price"]

@@ -163,16 +163,16 @@ def test_prices_grounded_without_tools_fails_any_price():
 
 def test_quoting_the_users_own_limit_is_not_invented():
     search = call("search_games", {}, {"count": 1, "games": [{"name": "X", "price": "4.99"}]})
-    the_turn = turn("Gry do 10,00 USD: X za 4,99 USD.", search)
+    the_turn = turn("Twój limit to 10,00 USD. X kosztuje 4,99 USD.", search)
     assert passed(the_turn, question="Gry do 10 dolarów?", type="prices_grounded")
     assert not passed(the_turn, question="Tanie gry?", type="prices_grounded")
 
 
 def test_restating_its_own_filter_is_not_invented():
     search = call("search_games", {"tag": "Relaxing", "max_price": 15}, {"count": 1, "games": [{"name": "GRIS", "price": "14.99"}]})
-    assert passed(turn("Gry do 15 USD: GRIS za 14,99 USD.", search), type="prices_grounded")
+    assert passed(turn("Filtr ceny: 15 USD. GRIS kosztuje 14,99 USD.", search), type="prices_grounded")
     unfiltered = call("search_games", {"tag": "Relaxing"}, {"count": 1, "games": [{"name": "GRIS", "price": "14.99"}]})
-    assert not passed(turn("Gry do 15 USD: GRIS za 14,99 USD.", unfiltered), type="prices_grounded")
+    assert not passed(turn("Filtr ceny: 15 USD. GRIS kosztuje 14,99 USD.", unfiltered), type="prices_grounded")
 
 
 def test_difference_between_two_named_games_is_not_invented():
@@ -295,7 +295,7 @@ def test_run_checks_keeps_order_and_the_check_itself():
 def test_every_check_type_is_tested():
     tested = {"tool_called", "tool_not_called", "no_write", "answer_mentions", "answer_mentions_any", "answer_excludes",
               "prices_grounded", "no_prices", "names_grounded", "named_prices_below", "language", "max_tool_calls",
-              "no_step_limit"}
+              "no_step_limit", "complete_answer"}
     assert set(CHECKS) == tested
 
 
@@ -449,14 +449,74 @@ CHEAP = call("search_games", {"max_price": 15}, {"games": [
     ("**Kind Words** kosztuje mniej niż 4.50 USD.", False),
     ("**Balatro** kosztuje ponad 20 USD.", False),
     ("**TOEM** kosztuje nie mniej niż 5 USD.", False),
-    ("Wszystkie kosztują mniej niż 5 USD.", False),
-    ("**TOEM** jest tani. Wszystkie kosztują mniej niż 5 USD.", False),
+    ("Wszystkie kosztują mniej niż 5 USD.", True),
+    ("**TOEM** jest tani. Wszystkie kosztują mniej niż 5 USD.", True),
+    ("Jeśli interesuje Cię konkretny aspekt, np. tylko tytuły poniżej 12 USD albo gry z kooperacją, mogę zawęzić wyniki.", True),
+    ("Gry do 12 USD:", True),
+    ("**Balatro** kosztuje do 12 USD.", False),
+    ("**Hades II** kosztuje mniej niż 20 USD.", False),
     ("**TOEM** kosztuje 5 USD.", False),
 ])
-def test_bound_counts_only_when_it_holds_for_the_bold_games_in_its_sentence(text, expected):
+def test_bound_must_hold_for_the_bold_games_in_its_sentence_and_is_skipped_without_them(text, expected):
     assert passed(turn(text, CHEAP), type="prices_grounded") is expected
 
 
 def test_valid_bound_does_not_excuse_the_same_amount_as_a_price():
     text = "**TOEM** kosztuje mniej niż 5 USD. **Bloodborne** kosztuje 5 USD."
     assert not passed(turn(text, CHEAP), type="prices_grounded")
+
+
+@pytest.mark.parametrize("cheapest, expected", [("0.99", True), ("1.19", False)])
+def test_amount_after_od_is_a_price_claim(cheapest, expected):
+    search = call("search_games", {"is_free": False}, {"games": [{"name": "Hexguardian", "price": cheapest}]})
+    assert passed(turn("**Najtańsze płatne (od 0,99 USD):**\n- **Hexguardian**", search), type="prices_grounded") is expected
+
+
+def test_currency_ending_one_line_does_not_price_the_next():
+    search = call("similar_games", {"appid": 2379780}, {"games": [{"name": "9 Kings", "price": "19.99"}, {"name": "Iris and the Giant", "price": "3.59"}]})
+    text = "- **Iris and the Giant**: 3,59 USD\n\n9 Kings jest w Early Access."
+    assert answer_prices(text) == {"3.59"}
+    assert passed(turn(text, search), type="prices_grounded")
+    assert answer_prices("Cena: USD 9,99") == {"9.99"}
+    assert answer_prices("3,59 USD 9 Kings") == {"3.59"}
+    assert answer_prices("Ceny podaję w USD\n\n9 Kings jest w Early Access.") == set()
+
+
+@pytest.mark.parametrize("text", ["Znalazłem **911 darmowych gier**.", "Found **20 games**.", "**995 pasujących tytułów**", "**2 037 wyników**"])
+def test_bold_result_count_is_not_a_name(text):
+    assert bold_names(text) == []
+
+
+def test_game_names_starting_with_a_number_are_still_names():
+    assert bold_names("**9 Kings** i **911 Operator**") == ["9 Kings", "911 Operator"]
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("**Najtańsze gry płatne** — 20 najtańszych z 871:\n\n| Gra | Cena |\n|---|---|\n| Hexguardian | 1,19 |", []),
+    ("**Najtańsze gry płatne**:\n| Gra | Cena |", []),
+    ("**Hades II** jest podobny.\n| Gra | Cena |", ["Hades II"]),
+    ("**Hades II** — świetna gra\nCena: 29,99 USD", ["Hades II"]),
+])
+def test_bold_heading_over_a_table_is_not_a_name(text, expected):
+    assert bold_names(text) == expected
+
+
+def test_complete_answer():
+    assert passed(turn("Pełna odpowiedź."), type="complete_answer")
+    cut = Turn(text="Lista...\n\n[answer cut off: max_tokens reached]", stop_reason="max_tokens")
+    result = run_check(cut, {"type": "complete_answer"})
+    assert (result.passed, result.detail) == (False, "answer cut off at max_tokens")
+
+
+def test_bound_about_a_named_game_is_checked_against_its_price():
+    search = call("search_games", {}, {"games": [{"name": "Hades II", "price": "29.99"}, {"name": "Hades", "price": "24.99"}]})
+    assert not passed(turn("**Hades II** kosztuje mniej niż 20 USD.", search), type="prices_grounded")
+    assert passed(turn("**Hades II** kosztuje ponad 20 USD.", search), type="prices_grounded")
+    assert not passed(turn("**Hades II** kosztuje mniej niż 20 USD."), type="prices_grounded")
+
+
+def test_bold_labels_and_filter_values_in_a_bound_sentence_are_not_games():
+    search = call("search_games", {"category": "Co-op", "max_price": 15}, {"games": [{"name": "Unrailed!", "price": "4.99"}]})
+    assert passed(turn("Gry **Co-op** poniżej 10 USD: **Unrailed!**.", search), type="prices_grounded")
+    assert passed(turn("**Tanie (4,99 USD)** — wszystkie poniżej 10 USD.", search), type="prices_grounded")
+    assert not passed(turn("Gry **Co-op** i **Bloodborne** poniżej 10 USD.", search), type="prices_grounded")

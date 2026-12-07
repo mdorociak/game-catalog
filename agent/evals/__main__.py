@@ -71,7 +71,7 @@ def main(argv: list[str] | None = None, anthropic_client=None, catalog: CatalogC
         print(f"  {line}")
     print(
         f"\nRuns fully passed: {summary['runs_passed']}/{summary['runs'] - summary['errors']}, "
-        f"errors: {summary['errors']}, step-limit hits: {summary['step_limit_hits']}, "
+        f"errors: {summary['errors']}, cut off: {summary['cut_off']}, step-limit hits: {summary['step_limit_hits']}, "
         f"sanity failures: {summary['sanity_failures']}"
     )
     print(f"Tokens: {summary['total_input_tokens']} in, {summary['total_output_tokens']} out")
