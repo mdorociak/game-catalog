@@ -330,5 +330,19 @@ def test_system_prompt_v2_rules(rule):
     assert rule in load_system_prompt("v2")
 
 
+def test_system_prompt_v2_is_frozen():
+    content = (PROMPTS_DIR / "system_v2.md").read_bytes()
+    assert hashlib.sha256(content).hexdigest() == "a58f56da3052e2b1168640d3a01c77af2cabe0ed2afb87e0904645ca75f6b2e1"
+
+
+def test_system_prompt_v3_is_v2_plus_the_answer_length_rule():
+    v2, v3 = load_system_prompt("v2"), load_system_prompt("v3")
+    assert v3.startswith(v2 + "\n")
+    assert v3.removeprefix(v2 + "\n") == (
+        "- Keep answers short enough to read in a chat: show at most 10 games, one line each, "
+        "and give the total number of matches so the user can ask for more or narrow the search."
+    )
+
+
 def test_v2_is_the_default_prompt():
     assert load_system_prompt() == load_system_prompt("v2")
