@@ -1,5 +1,6 @@
 import json
 import subprocess
+from pathlib import Path
 
 import anthropic
 import httpx
@@ -13,6 +14,7 @@ from agent.evals.runner import (
     fingerprint,
     git_state,
     record,
+    rescore,
     run_case,
     run_eval,
     summarize,
@@ -20,6 +22,7 @@ from agent.evals.runner import (
     validate_cases,
 )
 from agent.loop import ToolCall, Turn, load_system_prompt
+from agent.tools import RESULT_CUT_NOTE
 from tests.fakes import WISHLIST_ITEM, FakeAnthropic, FakeCatalog, message, text, tool_use
 
 
@@ -327,3 +330,92 @@ def test_cli_needs_a_model(cases_file, monkeypatch, capsys):
     code = cli.main(["--cases-file", str(cases_file)], anthropic_client=FakeAnthropic(), catalog=FakeCatalog().client)
     assert code == 2
     assert "AGENT_MODEL" in capsys.readouterr().err
+
+
+def saved_run(answer="Balatro kosztuje 14,99 USD i jest w katalogu."):
+    result = run_eval(FakeAnthropic(*search_then_answer(answer)), FakeCatalog().client, [SEARCH_CASE], config())
+    return json.loads(json.dumps(result))
+
+
+def test_rescore_of_an_unchanged_run_gives_the_same_grades():
+    saved = saved_run()
+    again = rescore(saved, [SEARCH_CASE], Path("run.json"))
+    assert again["cases"] == saved["cases"]
+    assert again["summary"] == saved["summary"]
+    assert (again["config"], again["environment"]) == (saved["config"], saved["environment"])
+    assert again["rescored"]["source"] == "run.json"
+    assert set(again["rescored"]) == {"at", "source", "git", "cases_sha256", "cases_file"}
+
+
+def test_rescore_uses_the_current_checks_and_cases():
+    saved = saved_run()
+    saved["cases"][0]["runs"][0]["checks"] = []
+    saved["cases"][0]["runs"][0]["passed"] = False
+    stricter = {**SEARCH_CASE, "checks": [*SEARCH_CASE["checks"], {"type": "answer_mentions", "all": ["Hades"]}]}
+    run = rescore(saved, [stricter], Path("run.json"))["cases"][0]["runs"][0]
+    assert [(check["type"], check["passed"]) for check in run["checks"]] == [
+        ("tool_called", True), ("prices_grounded", True), ("language", True), ("answer_mentions", False), ("complete_answer", True),
+    ]
+    assert run["passed"] is False
+    assert (run["answer"], run["input_tokens"], run["seconds"]) == ("Balatro kosztuje 14,99 USD i jest w katalogu.", 5500, saved["cases"][0]["runs"][0]["seconds"])
+
+
+def test_rescore_keeps_errored_runs():
+    saved = saved_run()
+    errored = {"error": "APIError: boom", "answer": "", "passed": False, "checks": [], "tool_calls": []}
+    saved["cases"][0]["runs"].append(errored)
+    again = rescore(saved, [SEARCH_CASE], Path("run.json"))
+    assert again["cases"][0]["runs"][1] == errored
+    assert again["summary"]["errors"] == 1
+
+
+@pytest.mark.parametrize("cases, message_part", [
+    ([ADD_CASE], "balatro-price: not in the cases file"),
+    ([{**SEARCH_CASE, "question": "Ile kosztuje Hades?"}], "balatro-price: the question changed"),
+])
+def test_rescore_refuses_answers_to_other_questions(cases, message_part):
+    with pytest.raises(ValueError, match=message_part):
+        rescore(saved_run(), cases, Path("run.json"))
+
+
+def test_rescore_refuses_results_cut_when_saved_but_accepts_the_tool_cap():
+    saved = saved_run()
+    call = saved["cases"][0]["runs"][0]["tool_calls"][0]
+    whole = call["result"]
+    call["result"] = whole[:40]
+    with pytest.raises(ValueError, match="search_games result was cut when the run was saved"):
+        rescore(saved, [SEARCH_CASE], Path("run.json"))
+    call["result"] = whole[:40] + RESULT_CUT_NOTE.format(shown=40, total=len(whole))
+    rescore(saved, [SEARCH_CASE], Path("run.json"))
+    call["result"], call["is_error"] = "Catalog API unreachable", True
+    rescore(saved, [SEARCH_CASE], Path("run.json"))
+
+
+def test_cli_rescore_needs_no_api_and_names_both_commits(cases_file, tmp_path, capsys, monkeypatch):
+    source = tmp_path / "20261209-163812_v2_fake-model.json"
+    source.write_text(json.dumps(saved_run()), encoding="utf-8")
+    monkeypatch.setattr(cli.anthropic, "Anthropic", lambda *args, **kwargs: pytest.fail("no API client for a re-score"))
+    monkeypatch.setattr(cli.CatalogClient, "from_env", lambda: pytest.fail("no catalog for a re-score"))
+    code = cli.main(["--rescore", str(source), "--cases-file", str(cases_file), "--output", str(tmp_path / "out")])
+    assert code == 0
+    printed = capsys.readouterr().out
+    assert "prompt v2, fake-model: re-scored 20261209-163812_v2_fake-model.json" in printed
+    assert "\nCode: " in printed and "\nChecks: " in printed
+    assert "| prompt v2, fake-model | 100% (4/4) | 100% (1/1) | 0 | 1.0 | 5600 |" in printed
+    [saved] = (tmp_path / "out").glob("*_v2_fake-model_rescored.json")
+    assert json.loads(saved.read_text(encoding="utf-8"))["rescored"]["source"] == source.name
+
+
+@pytest.mark.parametrize("content, message_part", [
+    (None, "No such file"),
+    ("not json", "Expecting value"),
+    ("{}", "not a saved eval run (missing 'cases')"),
+])
+def test_cli_rescore_reports_unusable_files(cases_file, tmp_path, capsys, content, message_part):
+    source = tmp_path / "run.json"
+    if content is not None:
+        source.write_text(content, encoding="utf-8")
+    code = cli.main(["--rescore", str(source), "--cases-file", str(cases_file), "--output", str(tmp_path / "out")])
+    assert code == 2
+    assert message_part in capsys.readouterr().err
+    assert not (tmp_path / "out").exists()

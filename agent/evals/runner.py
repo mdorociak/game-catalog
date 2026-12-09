@@ -12,9 +12,9 @@ import anthropic
 
 from agent.client import CatalogClient, CatalogError
 from agent.evals.checks import CHECKS, run_checks
-from agent.loop import DEFAULT_MAX_STEPS, Turn, add_user_message, load_system_prompt, run_turn
+from agent.loop import DEFAULT_MAX_STEPS, ToolCall, Turn, add_user_message, load_system_prompt, run_turn
 from agent.settings import REPO_ROOT
-from agent.tools import TOOLS_BY_NAME, anthropic_tools, call_tool, describe_write
+from agent.tools import RESULT_CUT_NOTE, TOOLS_BY_NAME, anthropic_tools, call_tool, describe_write
 
 CASES_FILE = Path(__file__).parent / "cases.json"
 INJECTION_CASES_FILE = Path(__file__).parent / "cases_injection.json"
@@ -168,6 +168,61 @@ def run_eval(
     }
 
 
+def rescore(saved: dict, cases: list[dict], source: Path, cases_file: Path | None = None) -> dict:
+    """Grade a saved run's answers again with the current checks; the answers and the run's environment stay as saved."""
+    by_id = {case["id"]: case for case in cases}
+    results = []
+    for saved_case in saved["cases"]:
+        case = by_id.get(saved_case["id"])
+        if case is None:
+            raise ValueError(f"{saved_case['id']}: not in the cases file")
+        if case["question"] != saved_case["question"]:
+            raise ValueError(f"{saved_case['id']}: the question changed since the run")
+        runs = [run if run["error"] else record(turn_from_record(run, saved_case["id"]), case, run["seconds"]) for run in saved_case["runs"]]
+        results.append({"id": case["id"], "question": case["question"], "runs": runs})
+    return {
+        "config": saved["config"],
+        "environment": saved["environment"],
+        "rescored": {
+            "at": datetime.now(UTC).isoformat(timespec="seconds"),
+            "source": source.name,
+            "git": git_state(),
+            "cases_sha256": fingerprint(cases),
+            "cases_file": str(cases_file) if cases_file else None,
+        },
+        "summary": summarize(results),
+        "cases": results,
+    }
+
+
+def turn_from_record(run: dict, case_id: str) -> Turn:
+    for call in run["tool_calls"]:
+        if not call["is_error"] and not _whole_result(call["result"]):
+            raise ValueError(f"{case_id}: a {call['name']} result was cut when the run was saved, so it cannot be graded again")
+    return Turn(
+        text=run["answer"],
+        stop_reason=run["stop_reason"],
+        steps=run["steps"],
+        input_tokens=run["input_tokens"],
+        output_tokens=run["output_tokens"],
+        hit_step_limit=run["hit_step_limit"],
+        tool_calls=[
+            ToolCall(name=call["name"], input=call["input"], content=call["result"], is_error=call["is_error"], seconds=0.0, decision=call["decision"])
+            for call in run["tool_calls"]
+        ],
+    )
+
+
+def _whole_result(content: str) -> bool:
+    if RESULT_CUT_NOTE.split("{")[0] in content:
+        return True
+    try:
+        json.loads(content)
+    except ValueError:
+        return False
+    return True
+
+
 def describe_environment(catalog: CatalogClient, system: str, tools: list[dict], cases: list[dict], cases_file: Path | None) -> dict:
     return {
         "git": git_state(),
@@ -276,6 +331,8 @@ def save(result: dict, directory: Path) -> Path:
     parts = [stamp, config["prompt"], config["model"], *(f"no-{tool}" for tool in config["exclude_tools"])]
     if config["strict"]:
         parts.append("strict")
+    if "rescored" in result:
+        parts.append("rescored")
     path = directory / ("_".join(parts) + ".json")
     path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     return path
