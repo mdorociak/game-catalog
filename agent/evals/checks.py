@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
-from agent.loop import Turn
+from agent.loop import CUT_OFF_NOTE, Turn
 from agent.tools import WRITE_TOOLS
 
 AMOUNT = r"(?<![\d.,])(\d{1,6}(?:[.,]\d{1,2})?)"
@@ -120,7 +120,7 @@ def no_prices(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
 def names_grounded(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
     known = dict.fromkeys(tool_strings(turn))
     unknown = [
-        name for name in answer_names(turn.text, tool_games(turn))
+        name for name in answer_names(complete_lines(turn), tool_games(turn))
         if not answer_prices(name) and not matching_games(name, known)
     ]
     return not unknown, f"names not in any tool result or filter: {', '.join(unknown)}" if unknown else ""
@@ -131,7 +131,7 @@ def named_prices_below(turn: Turn, check: dict, question: str) -> tuple[bool, st
     excluded = {normalize_name(name) for name in check.get("except", [])}
     known = tool_games(turn)
     problems, checked = [], 0
-    for name in answer_names(turn.text, known):
+    for name in answer_names(complete_lines(turn), known):
         if normalize_name(name) in excluded:
             continue
         for game, price in matching_games(name, known):
@@ -373,6 +373,13 @@ def question_numbers(question: str) -> set[str]:
 def normalize_amount(value: str) -> str:
     whole, _, cents = value.replace(",", ".").partition(".")
     return f"{int(whole)}.{(cents + '00')[:2]}"
+
+
+def complete_lines(turn: Turn) -> str:
+    """The answer without the line a max_tokens cut stopped in; complete_answer already fails the cut."""
+    if turn.stop_reason != "max_tokens":
+        return turn.text
+    return turn.text.replace(CUT_OFF_NOTE, "").rstrip().rpartition("\n")[0]
 
 
 def answer_names(text: str, games: dict[str, Decimal | None]) -> list[str]:

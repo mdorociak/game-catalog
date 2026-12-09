@@ -1,5 +1,5 @@
 {
- "source": "Answers copied verbatim from the Haiku runs of 2026-12-09, with whole tool results as saved: the prompt v3 check (logs/evals/20261209-162140_v3_claude-haiku-5-5.json) and, for the last case, the prompt v1 run (20261209-163812). Most list game names without bold.",
+ "source": "Answers copied verbatim from the Haiku runs of 2026-12-09, with whole tool results as saved: the prompt v3 check (logs/evals/20261209-162140_v3_claude-haiku-5-5.json), then one case from the prompt v1 run (20261209-163812) and the last two from the prompt v2 run (20261209-165912). Most list game names without bold.",
  "cases": [
   {
    "id": "free-co-op",
@@ -2051,6 +2051,1020 @@
       ]
      }
     }
+   ]
+  },
+  {
+   "id": "not-found-bloodborne",
+   "question": "Ile kosztuje Bloodborne?",
+   "answer": "Niestety nie mogę znaleźć Bloodborne w katalogu. Wyszukiwanie po nazwie „Bloodborne” nie zwróciło żadnego wyniku, a także szukanie fragmentów „Blood” i „borne” nie pokazało tej gry. Nie mogę więc podać ceny ani zgadywać, bo katalog w tej chwili jej nie zawiera.\n\nJeśli chcesz, mogę spróbować z inną pisownią tytułu albo poszukać podobnych gier, np. z tagami Souls-like czy action RPG.",
+   "tool_calls": [
+    {
+     "name": "search_games",
+     "input": {
+      "query": "Bloodborne",
+      "limit": 5
+     },
+     "result": {
+      "count": 0,
+      "games": [],
+      "hint": "No games match. Try fewer or broader filters."
+     }
+    },
+    {
+     "name": "search_games",
+     "input": {
+      "query": "Blood",
+      "limit": 20
+     },
+     "result": {
+      "count": 129,
+      "games": [
+       {
+        "appid": 2450,
+        "name": "Bloody Good Time",
+        "price": "0.99",
+        "release_date": "2010-10-29",
+        "genres": [
+         "Action"
+        ],
+        "positive": 839,
+        "negative": 231
+       },
+       {
+        "appid": 2570,
+        "name": "Vigil: Blood Bitterness™",
+        "price": "0.00",
+        "release_date": "2007-06-29",
+        "genres": [
+         "Indie",
+         "RPG"
+        ],
+        "positive": 30,
+        "negative": 117
+       },
+       {
+        "appid": 2600,
+        "name": "Vampire: The Masquerade - Bloodlines",
+        "price": "19.99",
+        "release_date": "2007-03-22",
+        "genres": [
+         "Action"
+        ],
+        "positive": 13141,
+        "negative": 727
+       },
+       {
+        "appid": 3810,
+        "name": "BloodRayne (Legacy)",
+        "price": "0.00",
+        "release_date": "2006-09-14",
+        "genres": [
+         "Action"
+        ],
+        "positive": 473,
+        "negative": 130
+       },
+       {
+        "appid": 3820,
+        "name": "BloodRayne 2 (Legacy)",
+        "price": "0.00",
+        "release_date": "2006-09-14",
+        "genres": [
+         "Action"
+        ],
+        "positive": 316,
+        "negative": 122
+       },
+       {
+        "appid": 6370,
+        "name": "Bloodline Champions",
+        "price": "0.00",
+        "release_date": "2011-10-28",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Massively Multiplayer"
+        ],
+        "positive": 1455,
+        "negative": 247
+       },
+       {
+        "appid": 6860,
+        "name": "Hitman: Blood Money",
+        "price": "0.99",
+        "release_date": "2007-03-15",
+        "genres": [
+         "Action"
+        ],
+        "positive": 13213,
+        "negative": 821
+       },
+       {
+        "appid": 19800,
+        "name": "Brothers in Arms: Earned in Blood™",
+        "price": "3.99",
+        "release_date": "2008-10-10",
+        "genres": [
+         "Action"
+        ],
+        "positive": 896,
+        "negative": 133
+       },
+       {
+        "appid": 21980,
+        "name": "Call of Juarez: Bound in Blood",
+        "price": "9.99",
+        "release_date": "2009-07-02",
+        "genres": [
+         "Action"
+        ],
+        "positive": 3957,
+        "negative": 588
+       },
+       {
+        "appid": 36000,
+        "name": "Foreign Legion: Buckets of Blood",
+        "price": "3.99",
+        "release_date": "2009-08-04",
+        "genres": [
+         "Action",
+         "Indie"
+        ],
+        "positive": 197,
+        "negative": 119
+       },
+       {
+        "appid": 58520,
+        "name": "Blood Bowl - Legendary Edition",
+        "price": "9.99",
+        "release_date": "2010-10-28",
+        "genres": [
+         "Sports",
+         "Strategy"
+        ],
+        "positive": 834,
+        "negative": 272
+       },
+       {
+        "appid": 216890,
+        "name": "Blood Bowl: Chaos Edition (Classic)",
+        "price": "14.99",
+        "release_date": "2012-10-11",
+        "genres": [
+         "Sports",
+         "Strategy"
+        ],
+        "positive": 1434,
+        "negative": 337
+       },
+       {
+        "appid": 233270,
+        "name": "Far Cry 3 - Blood Dragon",
+        "price": "3.74",
+        "release_date": "2013-05-01",
+        "genres": [
+         "Action",
+         "Adventure"
+        ],
+        "positive": 15566,
+        "negative": 2168
+       },
+       {
+        "appid": 236690,
+        "name": "Blood Bowl 2: Legendary Edition (Classic)",
+        "price": "29.99",
+        "release_date": "2017-09-05",
+        "genres": [
+         "Sports",
+         "Strategy"
+        ],
+        "positive": 6997,
+        "negative": 1893
+       },
+       {
+        "appid": 242960,
+        "name": "Blood Omen 2: Legacy of Kain",
+        "price": "6.99",
+        "release_date": "2013-09-24",
+        "genres": [
+         "Action"
+        ],
+        "positive": 763,
+        "negative": 355
+       },
+       {
+        "appid": 257750,
+        "name": "Bloody Trapland",
+        "price": "4.99",
+        "release_date": "2013-11-18",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Indie"
+        ],
+        "positive": 3261,
+        "negative": 722
+       },
+       {
+        "appid": 258220,
+        "name": "Blood Knights",
+        "price": "9.99",
+        "release_date": "2013-11-13",
+        "genres": [
+         "Action",
+         "RPG"
+        ],
+        "positive": 635,
+        "negative": 365
+       },
+       {
+        "appid": 260250,
+        "name": "Blood of the Werewolf",
+        "price": "1.24",
+        "release_date": "2013-10-28",
+        "genres": [
+         "Action",
+         "Indie"
+        ],
+        "positive": 364,
+        "negative": 252
+       },
+       {
+        "appid": 280600,
+        "name": "BloodLust Shadowhunter",
+        "price": "9.99",
+        "release_date": "2015-09-21",
+        "genres": [
+         "Action",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 276,
+        "negative": 69
+       },
+       {
+        "appid": 281220,
+        "name": "BloodRayne Betrayal (Legacy)",
+        "price": "19.99",
+        "release_date": "2014-04-30",
+        "genres": [
+         "Action"
+        ],
+        "positive": 548,
+        "negative": 367
+       }
+      ]
+     }
+    },
+    {
+     "name": "search_games",
+     "input": {
+      "query": "borne",
+      "limit": 20
+     },
+     "result": {
+      "count": 10,
+      "games": [
+       {
+        "appid": 24840,
+        "name": "Medal of Honor: Airborne",
+        "price": "0.00",
+        "release_date": "2009-10-06",
+        "genres": [
+         "Action"
+        ],
+        "positive": 4023,
+        "negative": 942
+       },
+       {
+        "appid": 342510,
+        "name": "Bret Airborne",
+        "price": "4.99",
+        "release_date": "2015-01-29",
+        "genres": [
+         "Casual",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 43,
+        "negative": 26
+       },
+       {
+        "appid": 433530,
+        "name": "Heliborne Collection",
+        "price": "29.99",
+        "release_date": "2017-10-12",
+        "genres": [
+         "Action",
+         "Indie",
+         "Massively Multiplayer"
+        ],
+        "positive": 2856,
+        "negative": 1013
+       },
+       {
+        "appid": 982290,
+        "name": "Airborne Kingdom",
+        "price": "6.24",
+        "release_date": "2022-03-07",
+        "genres": [
+         "Adventure",
+         "Indie",
+         "Simulation"
+        ],
+        "positive": 1878,
+        "negative": 283
+       },
+       {
+        "appid": 1397650,
+        "name": "Jetborne Racing",
+        "price": "9.99",
+        "release_date": "2021-05-27",
+        "genres": [
+         "Indie",
+         "Racing",
+         "Simulation"
+        ],
+        "positive": 448,
+        "negative": 59
+       },
+       {
+        "appid": 2355150,
+        "name": "Mudborne: Frog Management Sim",
+        "price": "7.99",
+        "release_date": "2025-03-20",
+        "genres": [
+         "Casual"
+        ],
+        "positive": 541,
+        "negative": 13
+       },
+       {
+        "appid": 2438680,
+        "name": "Airborne Empire",
+        "price": "14.99",
+        "release_date": "2026-04-17",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Indie",
+         "RPG",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 435,
+        "negative": 42
+       },
+       {
+        "appid": 2448970,
+        "name": "Dungeonborne",
+        "price": "0.00",
+        "release_date": "2024-07-18",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Early Access",
+         "Free To Play",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 2458830,
+        "name": "Towerborne",
+        "price": "24.99",
+        "release_date": "2026-02-26",
+        "genres": [
+         "Action",
+         "Adventure",
+         "RPG"
+        ],
+        "positive": 653,
+        "negative": 166
+       },
+       {
+        "appid": 3142050,
+        "name": "Warborne Above Ashes",
+        "price": "0.00",
+        "release_date": "2025-09-18",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Massively Multiplayer",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "cheapest-strategy-since-2024",
+   "question": "Najtańsze gry strategiczne wydane w 2024 roku lub później",
+   "answer": "Najtańsze gry strategiczne wydane w 2024 roku lub później w katalogu to gry darmowe (cena 0,00 USD). Jest ich 995, a poniżej pokazuję pierwsze 20 wyników posortowanych według ceny:\n\n| Gra | Data wydania | Recenzje pozytywne / negatywne |\n|---|---|---|\n| League of Maidens® | 2025-04-02 | 3275 / 2742 |\n| Starship Theory | 2026-05-31 | 542 / 545 |\n| Iron Armada | 2024-05-28 | 133 / 38 |\n| Rival Books of Aster | 2024-03-25 | 48 / 17 |\n| Toribash Next | 2024-01-24 | 0 / 0 |\n| VAIL | 2024-02-15 | 2178 / 636 |\n| Growtopia | 2024-03-07 | 0 / 0 |\n| The Last Sovereign | 2025-10-24 | 0 / 0 |\n| Predecessor | 2024-08-20 | 10260 / 3776 |\n| Nova: Space Armada | 2024-10-21 | 0 / 0 |\n| Dominion | 2024-02-01 | 1663 / 265 |\n| IdleOn - The Incremental MMO | 2025-11-06 | 17310 / 4406 |\n| Celestial Empire: Prologue | 2025-09-10 | 0 / 0 |\n| Industry Idle | 2024-09-13 | 0 / 0 |\n| Incremental Epic Hero 2 | 2025-01-02 | 0 / 0 |\n| Bard Idle | 2025-11-28 | 0 / 0 |\n| Yi Xian: The Cultivation Card Game | 2024-01-21 | 4531 / 1601 |\n| Warhammer 40,000: Warpforge | 2024-10-03 | 1451 / 1322 |\n| Kādomon: Hyper Auto Battlers Prologue | 2024-02-01 | 0 / 0 |\n| Stormgate | 2025-08-05 | 3728 / 3755 |\n\nJeśli interesują Cię gry płatne, najtańsze z nich (pomijając darmowe) to:\n\n| Gra | Cena | Data wydania | Recenzje pozytywne / negatywne |\n|---|---|---|---|\n| Mister Furry: Hot Muscles | 0,99 USD | 2024-05-31 | 2151 / 179 |\n| Deep Space Cache | 0,99 USD | 2024-11-15 | 650 / 46 |\n| Hexguardian | 1,19 USD | 2024-05-02 | 496 / 123 |\n| Necroking | 1,24 USD | 2024-09-04 | 525 / 103 |\n| War H\n\n[answer cut off: max_tokens reached]",
+   "tool_calls": [
+    {
+     "name": "search_games",
+     "input": {
+      "genre": "Strategy",
+      "released_after": "2024-01-01",
+      "ordering": "price",
+      "limit": 20
+     },
+     "result": {
+      "count": 995,
+      "games": [
+       {
+        "appid": 557180,
+        "name": "League of Maidens®",
+        "price": "0.00",
+        "release_date": "2025-04-02",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Free To Play",
+         "Indie",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 3275,
+        "negative": 2742
+       },
+       {
+        "appid": 574760,
+        "name": "Starship Theory",
+        "price": "0.00",
+        "release_date": "2026-05-31",
+        "genres": [
+         "Indie",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 542,
+        "negative": 545
+       },
+       {
+        "appid": 581910,
+        "name": "Iron Armada",
+        "price": "0.00",
+        "release_date": "2024-05-28",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 133,
+        "negative": 38
+       },
+       {
+        "appid": 639230,
+        "name": "Rival Books of Aster",
+        "price": "0.00",
+        "release_date": "2024-03-25",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 48,
+        "negative": 17
+       },
+       {
+        "appid": 787760,
+        "name": "Toribash Next",
+        "price": "0.00",
+        "release_date": "2024-01-24",
+        "genres": [
+         "Action",
+         "Casual",
+         "Free To Play",
+         "Indie",
+         "Simulation",
+         "Sports",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 801550,
+        "name": "VAIL",
+        "price": "0.00",
+        "release_date": "2024-02-15",
+        "genres": [
+         "Action",
+         "Casual",
+         "Free To Play",
+         "Strategy"
+        ],
+        "positive": 2178,
+        "negative": 636
+       },
+       {
+        "appid": 866020,
+        "name": "Growtopia",
+        "price": "0.00",
+        "release_date": "2024-03-07",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Free To Play",
+         "Massively Multiplayer",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 951830,
+        "name": "The Last Sovereign",
+        "price": "0.00",
+        "release_date": "2025-10-24",
+        "genres": [
+         "Adventure",
+         "Indie",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 961200,
+        "name": "Predecessor",
+        "price": "0.00",
+        "release_date": "2024-08-20",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Indie",
+         "Massively Multiplayer",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 10260,
+        "negative": 3776
+       },
+       {
+        "appid": 1108270,
+        "name": "Nova: Space Armada",
+        "price": "0.00",
+        "release_date": "2024-10-21",
+        "genres": [
+         "Free To Play",
+         "Massively Multiplayer",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 1131620,
+        "name": "Dominion",
+        "price": "0.00",
+        "release_date": "2024-02-01",
+        "genres": [
+         "Strategy"
+        ],
+        "positive": 1663,
+        "negative": 265
+       },
+       {
+        "appid": 1476970,
+        "name": "IdleOn - The Incremental MMO",
+        "price": "0.00",
+        "release_date": "2025-11-06",
+        "genres": [
+         "Adventure",
+         "Casual",
+         "Free To Play",
+         "Indie",
+         "Massively Multiplayer",
+         "RPG",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 17310,
+        "negative": 4406
+       },
+       {
+        "appid": 1509970,
+        "name": "Celestial Empire: Prologue",
+        "price": "0.00",
+        "release_date": "2025-09-10",
+        "genres": [
+         "Indie",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 1574000,
+        "name": "Industry Idle",
+        "price": "0.00",
+        "release_date": "2024-09-13",
+        "genres": [
+         "Free To Play",
+         "Indie",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 1690710,
+        "name": "Incremental Epic Hero 2",
+        "price": "0.00",
+        "release_date": "2025-01-02",
+        "genres": [
+         "Adventure",
+         "Casual",
+         "Free To Play",
+         "Indie",
+         "RPG",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 1803580,
+        "name": "Bard Idle",
+        "price": "0.00",
+        "release_date": "2025-11-28",
+        "genres": [
+         "Free To Play",
+         "Indie",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 1948800,
+        "name": "Yi Xian: The Cultivation Card Game",
+        "price": "0.00",
+        "release_date": "2024-01-21",
+        "genres": [
+         "Casual",
+         "Free To Play",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 4531,
+        "negative": 1601
+       },
+       {
+        "appid": 1985170,
+        "name": "Warhammer 40,000: Warpforge",
+        "price": "0.00",
+        "release_date": "2024-10-03",
+        "genres": [
+         "Free To Play",
+         "Strategy"
+        ],
+        "positive": 1451,
+        "negative": 1322
+       },
+       {
+        "appid": 1985320,
+        "name": "Kādomon: Hyper Auto Battlers Prologue",
+        "price": "0.00",
+        "release_date": "2024-02-01",
+        "genres": [
+         "Casual",
+         "Free To Play",
+         "Indie",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 2012510,
+        "name": "Stormgate",
+        "price": "0.00",
+        "release_date": "2025-08-05",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Strategy"
+        ],
+        "positive": 3728,
+        "negative": 3755
+       }
+      ]
+     }
+    },
+    {
+     "name": "search_games",
+     "input": {
+      "genre": "Strategy",
+      "released_after": "2024-01-01",
+      "min_price": 0.01,
+      "ordering": "price",
+      "limit": 20
+     },
+     "result": {
+      "count": 871,
+      "games": [
+       {
+        "appid": 1578220,
+        "name": "Mister Furry: Hot Muscles",
+        "price": "0.99",
+        "release_date": "2024-05-31",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Indie",
+         "Massively Multiplayer",
+         "RPG",
+         "Simulation",
+         "Sports",
+         "Strategy"
+        ],
+        "positive": 2151,
+        "negative": 179
+       },
+       {
+        "appid": 3226750,
+        "name": "Deep Space Cache",
+        "price": "0.99",
+        "release_date": "2024-11-15",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 650,
+        "negative": 46
+       },
+       {
+        "appid": 2381740,
+        "name": "Hexguardian",
+        "price": "1.19",
+        "release_date": "2024-05-02",
+        "genres": [
+         "Strategy"
+        ],
+        "positive": 496,
+        "negative": 123
+       },
+       {
+        "appid": 2852980,
+        "name": "Necroking",
+        "price": "1.24",
+        "release_date": "2024-09-04",
+        "genres": [
+         "Adventure",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 525,
+        "negative": 103
+       },
+       {
+        "appid": 1553000,
+        "name": "War Hospital",
+        "price": "1.49",
+        "release_date": "2024-01-11",
+        "genres": [
+         "Strategy"
+        ],
+        "positive": 642,
+        "negative": 432
+       },
+       {
+        "appid": 1812910,
+        "name": "Great Houses of Calderia",
+        "price": "1.49",
+        "release_date": "2024-05-02",
+        "genres": [
+         "Indie",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 232,
+        "negative": 119
+       },
+       {
+        "appid": 2725200,
+        "name": "Prisoners",
+        "price": "1.49",
+        "release_date": "2024-08-15",
+        "genres": [
+         "Action",
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 397,
+        "negative": 157
+       },
+       {
+        "appid": 2825110,
+        "name": "Technotopia",
+        "price": "1.49",
+        "release_date": "2024-10-23",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 386,
+        "negative": 61
+       },
+       {
+        "appid": 2606550,
+        "name": "Farmer Survivors",
+        "price": "1.59",
+        "release_date": "2024-03-07",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 29,
+        "negative": 7
+       },
+       {
+        "appid": 1341210,
+        "name": "Afterinfection",
+        "price": "1.79",
+        "release_date": "2025-05-19",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "Massively Multiplayer",
+         "RPG",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 290,
+        "negative": 195
+       },
+       {
+        "appid": 1652250,
+        "name": "Tales & Tactics",
+        "price": "1.79",
+        "release_date": "2024-08-15",
+        "genres": [
+         "Adventure",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 1402,
+        "negative": 366
+       },
+       {
+        "appid": 444690,
+        "name": "TRAPPED",
+        "price": "1.99",
+        "release_date": "2025-06-16",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 161,
+        "negative": 286
+       },
+       {
+        "appid": 857850,
+        "name": "Dwarf Defense",
+        "price": "1.99",
+        "release_date": "2024-02-10",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 28,
+        "negative": 12
+       },
+       {
+        "appid": 1574870,
+        "name": "USC: Counterforce",
+        "price": "1.99",
+        "release_date": "2024-07-18",
+        "genres": [
+         "Indie",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 147,
+        "negative": 62
+       },
+       {
+        "appid": 2161620,
+        "name": "Lysfanga: The Time Shift Warrior",
+        "price": "1.99",
+        "release_date": "2024-02-13",
+        "genres": [
+         "Action",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 118,
+        "negative": 33
+       },
+       {
+        "appid": 2633480,
+        "name": "The Outforce",
+        "price": "1.99",
+        "release_date": "2024-01-06",
+        "genres": [
+         "Strategy"
+        ],
+        "positive": 17,
+        "negative": 2
+       },
+       {
+        "appid": 3536380,
+        "name": "Gridkeeper",
+        "price": "1.99",
+        "release_date": "2025-07-03",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 3591550,
+        "name": "Hunter Roulette",
+        "price": "1.99",
+        "release_date": "2025-06-26",
+        "genres": [
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 4273120,
+        "name": "Particul",
+        "price": "1.99",
+        "release_date": "2026-02-10",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 4096800,
+        "name": "GLONK",
+        "price": "2.24",
+        "release_date": "2025-11-27",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       }
+      ]
+     }
+    }
+   ],
+   "stop_reason": "max_tokens",
+   "fails": [
+    "complete_answer"
    ]
   }
  ]

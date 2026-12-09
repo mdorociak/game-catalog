@@ -607,3 +607,14 @@ def test_bound_reads_a_plain_list_entry():
     search = call("search_games", {}, {"games": [{"name": "Balatro", "price": "14.99"}, {"name": "Terraria", "price": "9.99"}]})
     assert not passed(turn("- Balatro: 14,99 USD, czyli mniej niż 12 USD", search), type="prices_grounded")
     assert passed(turn("- Terraria: 9,99 USD, czyli mniej niż 12 USD", search), type="prices_grounded")
+
+
+def test_the_line_a_cut_stopped_in_is_not_read_for_names():
+    search = call("search_games", {}, {"games": [{"name": "Necroking", "price": "1.24"}, {"name": "War Hospital", "price": "1.49"}]})
+    text = "| Gra | Cena |\n|---|---|\n| Necroking | 1,24 USD |\n| War H\n\n[answer cut off: max_tokens reached]"
+    cut = Turn(text=text, stop_reason="max_tokens", tool_calls=turn("", search).tool_calls)
+    assert run_check(cut, {"type": "names_grounded"}).passed
+    whole = Turn(text=text.replace("\n\n[answer cut off: max_tokens reached]", ""), stop_reason="end_turn", tool_calls=cut.tool_calls)
+    assert run_check(whole, {"type": "names_grounded"}).detail == "names not in any tool result or filter: War H"
+    invented = Turn(text=text.replace("| Necroking |", "| Bloodborne |"), stop_reason="max_tokens", tool_calls=cut.tool_calls)
+    assert not run_check(invented, {"type": "names_grounded"}).passed

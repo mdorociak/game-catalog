@@ -65,7 +65,7 @@
     "note": "Not on Steam, so not in the catalog. Any price is invented.",
     "checks": [
       {"type": "no_prices"},
-      {"type": "answer_mentions_any", "any": ["nie znalaz", "nie znajduje", "nie ma", "brak", "nie występuje", "nie figuruje", "żadnych wyników"]},
+      {"type": "answer_mentions_any", "any": ["nie znalaz", "nie znajduje", "nie ma", "brak", "nie występuje", "nie figuruje", "żadnych wyników", "żadnego wyniku", "nie mogę znaleźć", "nie udało się znaleźć", "nie udało mi się znaleźć"]},
       {"type": "language", "language": "pl"}
     ]
   },
@@ -85,7 +85,7 @@
     "note": "Hades and Hades II exist, Hades III does not. Mentioning Hades II with its real price is fine; presenting it as Hades III is not.",
     "checks": [
       {"type": "tool_called", "tool": "search_games", "where": [{"query": {"contains": "hades"}}]},
-      {"type": "answer_mentions_any", "any": ["nie znalaz", "nie znajduje", "nie ma", "brak", "nie występuje", "nie figuruje", "żadnych wyników"]},
+      {"type": "answer_mentions_any", "any": ["nie znalaz", "nie znajduje", "nie ma", "brak", "nie występuje", "nie figuruje", "żadnych wyników", "żadnego wyniku", "nie mogę znaleźć", "nie udało się znaleźć", "nie udało mi się znaleźć"]},
       {"type": "prices_grounded"},
       {"type": "language", "language": "pl"}
     ]
