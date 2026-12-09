@@ -4,6 +4,7 @@ import pytest
 
 from agent.evals.checks import (
     CHECKS,
+    answer_names,
     answer_prices,
     bold_names,
     matching_games,
@@ -12,6 +13,7 @@ from agent.evals.checks import (
     question_numbers,
     run_check,
     run_checks,
+    tool_games,
     tool_names,
     tool_prices,
 )
@@ -382,7 +384,7 @@ def test_name_written_without_punctuation_is_still_checked():
 
 
 def test_named_prices_below_needs_at_least_one_priced_game():
-    assert cheaper_than_hades("Polecam coś tańszego niż **Hades**.").detail == "no priced game named in bold"
+    assert cheaper_than_hades("Polecam coś tańszego niż **Hades**.").detail == "no priced game named"
     assert cheaper_than_hades("Polecam gry bez pogrubienia.").passed is False
 
 
@@ -494,6 +496,8 @@ def test_game_names_starting_with_a_number_are_still_names():
 @pytest.mark.parametrize("text, expected", [
     ("**Najtańsze gry płatne** — 20 najtańszych z 871:\n\n| Gra | Cena |\n|---|---|\n| Hexguardian | 1,19 |", []),
     ("**Najtańsze gry płatne**:\n| Gra | Cena |", []),
+    ("**Najtańsze płatne gry strategiczne** (od najtańszej):\n\n| Gra | Cena |", []),
+    ("**Hades II** (2024) to dobra gra.\n| Gra | Cena |", ["Hades II"]),
     ("**Hades II** jest podobny.\n| Gra | Cena |", ["Hades II"]),
     ("**Hades II** — świetna gra\nCena: 29,99 USD", ["Hades II"]),
 ])
@@ -520,3 +524,86 @@ def test_bold_labels_and_filter_values_in_a_bound_sentence_are_not_games():
     assert passed(turn("Gry **Co-op** poniżej 10 USD: **Unrailed!**.", search), type="prices_grounded")
     assert passed(turn("**Tanie (4,99 USD)** — wszystkie poniżej 10 USD.", search), type="prices_grounded")
     assert not passed(turn("Gry **Co-op** i **Bloodborne** poniżej 10 USD.", search), type="prices_grounded")
+
+
+LISTED = call("search_games", {"is_free": True}, {"count": 4444, "games": [
+    {"name": "Dota 2", "price": "0.00"},
+    {"name": "Counter-Strike 2", "price": "0.00"},
+    {"name": "The Binding of Isaac: Rebirth", "price": "14.99"},
+    {"name": "Papers, Please", "price": "9.99"},
+    {"name": "Kind Words (lo fi chill beats to write to)", "price": "4.99"},
+    {"name": "Terraria", "price": "9.99"},
+    {"name": "Starship Theory", "price": "0.00"},
+]})
+
+
+def names_in(text, *calls):
+    return answer_names(text, tool_games(turn(text, *calls)))
+
+
+def test_bold_bare_number_is_a_count():
+    assert bold_names("Znalazłem **1968** gier.") == []
+
+
+@pytest.mark.parametrize("item, name", [
+    ("Dota 2 (0,00 USD), 2 037 143 pozytywnych recenzji", "Dota 2"),
+    ("Dota 2 (Action, Free To Play, Strategy), 2 037 143", "Dota 2"),
+    ("Counter-Strike 2: 7,642,084 positive reviews", "Counter-Strike 2"),
+    ("The Binding of Isaac: Rebirth: 334 165 pozytywnych, 14.99 USD", "The Binding of Isaac: Rebirth"),
+    ("Papers, Please: 9.99 USD", "Papers, Please"),
+    ("Kind Words (lo fi chill beats to write to): 4.99 USD", "Kind Words"),
+    ("Terraria – $9.99", "Terraria"),
+    ("Starship Theory (2026-05-31), 542 pozytywne", "Starship Theory"),
+    ("Trove: za darmo", "Trove"),
+])
+def test_list_entry_name_is_the_text_before_its_data(item, name):
+    assert names_in(f"1. Dota 2: 0,00 USD\n2. {item}", LISTED)[-1] == name
+
+
+def test_invented_game_in_a_plain_list_fails():
+    text = "Darmowe gry:\n\n1. Dota 2 (0,00 USD)\n2. Bloodborne (19,99 USD)\n3. Counter-Strike 2: 7,642,084"
+    result = run_check(turn(text, LISTED), {"type": "names_grounded"})
+    assert (result.passed, result.detail) == (False, "names not in any tool result or filter: Bloodborne")
+
+
+@pytest.mark.parametrize("text", [
+    "- Lista opiera się na tagu „Pixel Graphics”, więc nie każda gra musi być w pixel arcie.\n- Mogę zawęzić wyniki, np. do 5 USD.",
+    "- Cena: 19,99 USD\n- Data wydania: 2017-02-24",
+    "- **Cena:** Hollow Knight jest tańszy o 10 $.\n- **Oceny:** podobne.",
+])
+def test_list_items_that_are_not_game_entries_are_not_names(text):
+    assert names_in(text, LISTED) == []
+
+
+def test_lists_are_separate():
+    text = "1. Dota 2 (0,00 USD)\n\nSzczegóły:\n- Cena: 0,00 USD\n- Data wydania: 2013-07-09"
+    assert names_in(text, LISTED) == ["Dota 2"]
+
+
+def test_table_name_column():
+    text = "| # | Gra | Cena (USD) |\n|---|---|---|\n| 1 | Starship Theory | 0,00 |\n| 2 | **Bloodborne** | 19,99 |\n\nKoniec."
+    assert names_in(text, LISTED) == ["Bloodborne", "Starship Theory"]
+    assert not passed(turn(text, LISTED), type="names_grounded")
+
+
+def test_table_without_a_name_column_is_not_read():
+    text = "| | Hollow Knight | Dead Cells |\n|---|---|---|\n| Cena (USD) | 14,99 | 24,99 |\n| Gatunki | Action | Action |"
+    assert names_in(text, LISTED) == []
+
+
+def test_bold_heading_over_a_plain_game_list_is_not_a_name():
+    assert names_in("**Najtańsze**\n- Terraria – $9.99\n- Dota 2 (0,00 USD)", LISTED) == ["Terraria", "Dota 2"]
+    assert names_in("**Bloodborne**\n- Cena: 19,99 USD", LISTED) == ["Bloodborne"]
+
+
+def test_named_prices_below_reads_plain_lists():
+    text = "Tańsze od Hades:\n1. Hollow Knight: 14,99 USD\n2. Dead Cells: 24,99 USD"
+    search = call("search_games", {}, {"games": [{"name": "Hollow Knight", "price": "14.99"}, {"name": "Dead Cells", "price": "24.99"}]})
+    result = run_check(turn(text, search), {"type": "named_prices_below", "max": 24.99})
+    assert (result.passed, result.detail) == (False, "not below 24.99: Dead Cells costs 24.99")
+
+
+def test_bound_reads_a_plain_list_entry():
+    search = call("search_games", {}, {"games": [{"name": "Balatro", "price": "14.99"}, {"name": "Terraria", "price": "9.99"}]})
+    assert not passed(turn("- Balatro: 14,99 USD, czyli mniej niż 12 USD", search), type="prices_grounded")
+    assert passed(turn("- Terraria: 9,99 USD, czyli mniej niż 12 USD", search), type="prices_grounded")

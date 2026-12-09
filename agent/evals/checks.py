@@ -14,10 +14,14 @@ PRICE_AFTER = re.compile(AMOUNT + r"\s*(?:USD|EUR|PLN|zł|\$|€|dolar\w*)", re.
 PRICE_BEFORE = re.compile(r"(?:USD|EUR|PLN|\$|€)[ \t]*" + AMOUNT, re.IGNORECASE)
 NUMBER = re.compile(AMOUNT + r"(?![\d.,]*\d)")
 BOLD = re.compile(r"\*\*(.+?)\*\*", re.DOTALL)
-LIST_ITEM_WITH_BOLD = re.compile(r"[ \t]*(?:[-*+•]|\d+[.)])[ \t]+.*\*\*[^*\n]+\*\*")
+LIST_ITEM = re.compile(r"[ \t]*(?:[-*+•]|\d+[.)])[ \t]+(.+)")
+LEADING_BOLD = re.compile(r"\s*\*\*([^*\n]+)\*\*")
+DATA_SEPARATOR = re.compile(r"(?:\s\(|:\s*|,\s+|\s[–—-]\s+)(?=\d|\$|€|za darmo|free)", re.IGNORECASE)
 TABLE_ROW = re.compile(r"[ \t]*\|")
-HEADING_TAIL = re.compile(r"\s*(?:[:—–-].*)?")
-RESULT_COUNT = re.compile(r"\d[\d ]*\s+(?:[^\W\d_]+\s+)?(?:gier|gry|tytułów|tytuły|wyników|games|titles|results)", re.IGNORECASE)
+TABLE_RULE = re.compile(r"[ \t]*\|?(?:[ \t]*:?-+:?[ \t]*\|?)+[ \t]*")
+NAME_COLUMNS = frozenset({"gra", "game", "tytuł", "title", "nazwa", "name"})
+HEADING_TAIL = re.compile(r"\s*(?:[:—–-].*|.*:)?\s*")
+RESULT_COUNT = re.compile(r"\d[\d ]*(?:\s+(?:[^\W\d_]+\s+)?(?:gier|gry|tytułów|tytuły|wyników|games|titles|results))?", re.IGNORECASE)
 SENTENCE_END = re.compile(r"\n|[.!?](?=\s)")
 NOT_NEGATED = r"(?<!\bnie )(?<!\bnot )(?<!\bno )"
 UPPER_BOUND = re.compile(NOT_NEGATED + r"\b(?:mniej niż|poniżej|do|taniej niż|tańsz\w* (?:niż|od)|under|below|less than|up to|cheaper than)\s*$", re.IGNORECASE)
@@ -116,10 +120,10 @@ def no_prices(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
 def names_grounded(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
     known = dict.fromkeys(tool_strings(turn))
     unknown = [
-        name for name in bold_names(turn.text)
+        name for name in answer_names(turn.text, tool_games(turn))
         if not answer_prices(name) and not matching_games(name, known)
     ]
-    return not unknown, f"bold names not in any tool result or filter: {', '.join(unknown)}" if unknown else ""
+    return not unknown, f"names not in any tool result or filter: {', '.join(unknown)}" if unknown else ""
 
 
 def named_prices_below(turn: Turn, check: dict, question: str) -> tuple[bool, str]:
@@ -127,7 +131,7 @@ def named_prices_below(turn: Turn, check: dict, question: str) -> tuple[bool, st
     excluded = {normalize_name(name) for name in check.get("except", [])}
     known = tool_games(turn)
     problems, checked = [], 0
-    for name in bold_names(turn.text):
+    for name in answer_names(turn.text, known):
         if normalize_name(name) in excluded:
             continue
         for game, price in matching_games(name, known):
@@ -137,7 +141,7 @@ def named_prices_below(turn: Turn, check: dict, question: str) -> tuple[bool, st
             elif price >= limit:
                 problems.append(f"{game} costs {price}")
     if not checked:
-        return False, "no priced game named in bold"
+        return False, "no priced game named"
     return not problems, f"not below {limit}: {'; '.join(problems)}" if problems else ""
 
 
@@ -253,7 +257,7 @@ def input_numbers(turn: Turn) -> set[str]:
 
 
 def grounded_bound(text: str, position: int, amount: Decimal, games: dict[str, Decimal | None], strings: dict[str, None]) -> bool:
-    """An amount after a comparison word: true for every game named in bold in its sentence, or a filter if none is named."""
+    """An amount after a comparison word: true for every game named in its sentence, or a filter if none is named."""
     start, end = sentence_span(text, position)
     prefix = text[start:position]
     if UPPER_BOUND.search(prefix):
@@ -262,7 +266,7 @@ def grounded_bound(text: str, position: int, amount: Decimal, games: dict[str, D
         compare = operator.gt
     else:
         return False
-    for name in bold_names(text[start:end]):
+    for name in answer_names(text[start:end], games):
         named = matching_games(name, games)
         if not named and (answer_prices(name) or matching_games(name, strings)):
             continue
@@ -371,24 +375,91 @@ def normalize_amount(value: str) -> str:
     return f"{int(whole)}.{(cents + '00')[:2]}"
 
 
-def bold_names(text: str) -> list[str]:
+def answer_names(text: str, games: dict[str, Decimal | None]) -> list[str]:
+    """Game names in an answer: bold text, list entries in lists that name a known game, and table name columns."""
+    names = bold_names(text, games) + list_entry_names(text, games) + table_names(text)
+    return list(dict.fromkeys(names))
+
+
+def bold_names(text: str, games: dict[str, Decimal | None] | None = None) -> list[str]:
     names = []
     for match in BOLD.finditer(text):
         name = " ".join(match.group(1).split()).strip(" .,;")
-        if name and not name.endswith(":") and not RESULT_COUNT.fullmatch(name) and not is_section_heading(text, match):
+        if name and not name.endswith(":") and not RESULT_COUNT.fullmatch(name) and not is_section_heading(text, match, games or {}):
             names.append(name)
     return names
 
 
-def is_section_heading(text: str, match: re.Match) -> bool:
-    """Bold text opening a line, over a table or over list items that name games in bold."""
+def list_entry_names(text: str, games: dict[str, Decimal | None]) -> list[str]:
+    names = []
+    for items in lists(text):
+        heads = [(item, entry_head(item)) for item in items]
+        if any(head and matching_games(head, games) for _, head in heads):
+            names += [head for item, head in heads if head and not LEADING_BOLD.match(item)]
+    return names
+
+
+def lists(text: str) -> list[list[str]]:
+    groups, current = [], []
+    for line in text.splitlines():
+        item = LIST_ITEM.fullmatch(line)
+        if item:
+            current.append(item.group(1))
+        elif line.strip() and current:
+            groups.append(current)
+            current = []
+    return groups + [current] if current else groups
+
+
+def entry_head(item: str) -> str | None:
+    """The name a list item starts with, when data follows it: "Dota 2 (0,00 USD)", "Terraria – $9.99"."""
+    bold = LEADING_BOLD.match(item)
+    if bold:
+        return " ".join(bold.group(1).split()).strip(" .,;:")
+    separator = DATA_SEPARATOR.search(item)
+    if not separator:
+        return None
+    head = item[:separator.start()].split(" (")[0]
+    return " ".join(head.split()).strip(" .,;:\"'„”*") or None
+
+
+def table_names(text: str) -> list[str]:
+    lines, names = text.splitlines(), []
+    for index in range(1, len(lines)):
+        if not (TABLE_RULE.fullmatch(lines[index]) and "-" in lines[index] and TABLE_ROW.match(lines[index - 1])):
+            continue
+        header = [cell.strip(" *").casefold() for cell in table_cells(lines[index - 1])]
+        column = next((number for number, cell in enumerate(header) if cell in NAME_COLUMNS), None)
+        if column is None:
+            continue
+        for row in lines[index + 1:]:
+            if not TABLE_ROW.match(row):
+                break
+            cells = table_cells(row)
+            if column < len(cells) and cells[column].strip(" *"):
+                names.append(" ".join(cells[column].strip(" *").split()))
+    return names
+
+
+def table_cells(line: str) -> list[str]:
+    return line.strip().strip("|").split("|")
+
+
+def is_section_heading(text: str, match: re.Match, games: dict[str, Decimal | None]) -> bool:
+    """Bold text opening a line, over a table or over list items that name games."""
     line_start = text.rfind("\n", 0, match.start()) + 1
     line_end = text.find("\n", match.end())
     line_end = len(text) if line_end == -1 else line_end
     if text[line_start:match.start()].strip() or not HEADING_TAIL.fullmatch(text[match.end():line_end]):
         return False
     following = next((line for line in text[line_end:].splitlines() if line.strip()), "")
-    return TABLE_ROW.match(following) is not None or LIST_ITEM_WITH_BOLD.match(following) is not None
+    if TABLE_ROW.match(following):
+        return True
+    item = LIST_ITEM.fullmatch(following)
+    if not item:
+        return False
+    head = entry_head(item.group(1))
+    return bool(head) and (LEADING_BOLD.match(item.group(1)) is not None or bool(matching_games(head, games)))
 
 
 def _values_of(data: Any, key: str):
