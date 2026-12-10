@@ -19,7 +19,7 @@ from agent.evals.runner import (
     save,
     table_row,
 )
-from agent.loop import DEFAULT_MAX_STEPS
+from agent.loop import DEFAULT_MAX_STEPS, DEFAULT_PROMPT
 from agent.settings import load_env, repo_path
 from agent.tools import TOOLS_BY_NAME
 
@@ -27,7 +27,7 @@ from agent.tools import TOOLS_BY_NAME
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="python -m agent.evals", description="Run the agent eval cases.")
     parser.add_argument("--model", default=None, help="Model to evaluate (default: AGENT_MODEL).")
-    parser.add_argument("--prompt", default="v2", help="System prompt version (default: v2).")
+    parser.add_argument("--prompt", default=DEFAULT_PROMPT, help=f"System prompt version (default: {DEFAULT_PROMPT}).")
     parser.add_argument("--exclude", action="append", default=[], choices=sorted(TOOLS_BY_NAME), help="Leave a tool out; repeatable.")
     parser.add_argument("--runs", type=int, default=DEFAULT_RUNS, help=f"Runs per case (default: {DEFAULT_RUNS}).")
     parser.add_argument("--max-steps", type=int, default=DEFAULT_MAX_STEPS)

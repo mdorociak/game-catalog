@@ -165,7 +165,7 @@ def test_strict_config_sends_strict_tools():
     fake = FakeAnthropic(*search_then_answer())
     result = run_eval(fake, FakeCatalog().client, [SEARCH_CASE], config(strict=True))
     assert all(tool["strict"] is True for tool in fake.requests[0]["tools"])
-    assert result["config"]["label"] == "prompt v2, fake-model, strict"
+    assert result["config"]["label"] == "prompt v3, fake-model, strict"
     assert result["config"]["strict"] is True
 
 
@@ -254,7 +254,7 @@ def test_cut_off_answer_fails_every_case():
 def test_table_row_and_failure_report():
     fake = FakeAnthropic(*search_then_answer("Balatro kosztuje 19,99 USD i jest w katalogu."))
     result = run_eval(fake, FakeCatalog().client, [SEARCH_CASE], config())
-    assert table_row(result) == "| prompt v2, fake-model | 80% (4/5) | 0% (0/1) | 0 | 1.0 | 5600 |"
+    assert table_row(result) == "| prompt v3, fake-model | 80% (4/5) | 0% (0/1) | 0 | 1.0 | 5600 |"
     assert failure_report(result) == ["balatro-price #1: prices_grounded: prices not in tool results, filters, the question, differences of named games or bounds that hold for them: 19.99"]
 
 
@@ -295,9 +295,9 @@ def test_cli_runs_selected_cases_saves_results_and_prints_the_table(cases_file, 
     assert code == 0
     printed = capsys.readouterr().out
     assert "| Configuration | Checks passed | Questions passed | Errors | Avg tool calls | Avg tokens per question |" in printed
-    assert "| prompt v2, fake-model | 100% (5/5) | 100% (1/1) | 0 | 1.0 | 5600 |" in printed
+    assert "| prompt v3, fake-model | 100% (5/5) | 100% (1/1) | 0 | 1.0 | 5600 |" in printed
     assert "cut off: 0" in printed
-    [saved] = (tmp_path / "out").glob("*_v2_fake-model.json")
+    [saved] = (tmp_path / "out").glob("*_v3_fake-model.json")
     data = json.loads(saved.read_text(encoding="utf-8"))
     assert [case["id"] for case in data["cases"]] == ["balatro-price"]
     assert data["config"]["runs"] == 1
@@ -312,7 +312,7 @@ def test_cli_file_name_names_excluded_tools_and_strict(cases_file, tmp_path):
          "--cases-file", str(cases_file), "--output", str(tmp_path)],
         anthropic_client=fake, catalog=FakeCatalog().client,
     )
-    assert len(list(tmp_path.glob("*_v2_m_no-list_tags_strict.json"))) == 1
+    assert len(list(tmp_path.glob("*_v3_m_no-list_tags_strict.json"))) == 1
     assert all(tool["strict"] is True for tool in fake.requests[0]["tools"])
 
 
@@ -394,17 +394,17 @@ def test_rescore_refuses_results_cut_when_saved_but_accepts_the_tool_cap():
 
 
 def test_cli_rescore_needs_no_api_and_names_both_commits(cases_file, tmp_path, capsys, monkeypatch):
-    source = tmp_path / "20261209-163812_v2_fake-model.json"
+    source = tmp_path / "20261209-163812_v3_fake-model.json"
     source.write_text(json.dumps(saved_run()), encoding="utf-8")
     monkeypatch.setattr(cli.anthropic, "Anthropic", lambda *args, **kwargs: pytest.fail("no API client for a re-score"))
     monkeypatch.setattr(cli.CatalogClient, "from_env", lambda: pytest.fail("no catalog for a re-score"))
     code = cli.main(["--rescore", str(source), "--cases-file", str(cases_file), "--output", str(tmp_path / "out")])
     assert code == 0
     printed = capsys.readouterr().out
-    assert "prompt v2, fake-model: re-scored 20261209-163812_v2_fake-model.json" in printed
+    assert "prompt v3, fake-model: re-scored 20261209-163812_v3_fake-model.json" in printed
     assert "\nCode: " in printed and "\nChecks: " in printed
-    assert "| prompt v2, fake-model | 100% (5/5) | 100% (1/1) | 0 | 1.0 | 5600 |" in printed
-    [saved] = (tmp_path / "out").glob("*_v2_fake-model_rescored.json")
+    assert "| prompt v3, fake-model | 100% (5/5) | 100% (1/1) | 0 | 1.0 | 5600 |" in printed
+    [saved] = (tmp_path / "out").glob("*_v3_fake-model_rescored.json")
     assert json.loads(saved.read_text(encoding="utf-8"))["rescored"]["source"] == source.name
 
 

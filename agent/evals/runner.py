@@ -12,7 +12,7 @@ import anthropic
 
 from agent.client import CatalogClient, CatalogError
 from agent.evals.checks import CHECKS, run_checks
-from agent.loop import DEFAULT_MAX_STEPS, ToolCall, Turn, add_user_message, load_system_prompt, run_turn
+from agent.loop import DEFAULT_MAX_STEPS, DEFAULT_PROMPT, ToolCall, Turn, add_user_message, load_system_prompt, run_turn
 from agent.settings import REPO_ROOT
 from agent.tools import RESULT_CUT_NOTE, TOOLS_BY_NAME, anthropic_tools, call_tool, describe_write
 
@@ -27,7 +27,7 @@ DEFAULT_RUNS = 3
 @dataclass
 class EvalConfig:
     model: str
-    prompt: str = "v2"
+    prompt: str = DEFAULT_PROMPT
     exclude_tools: list[str] = field(default_factory=list)
     runs: int = DEFAULT_RUNS
     max_steps: int = DEFAULT_MAX_STEPS

@@ -6,6 +6,7 @@ import pytest
 from agent.loop import (
     CUT_OFF_NOTE,
     CUT_OFF_TOOL_RESULT,
+    DEFAULT_PROMPT,
     LAST_STEP_NOTE,
     PROMPTS_DIR,
     STEP_LIMIT_TOOL_RESULT,
@@ -344,5 +345,6 @@ def test_system_prompt_v3_is_v2_plus_the_answer_length_rule():
     )
 
 
-def test_v2_is_the_default_prompt():
-    assert load_system_prompt() == load_system_prompt("v2")
+def test_v3_is_the_default_prompt():
+    assert DEFAULT_PROMPT == "v3"
+    assert load_system_prompt() == load_system_prompt("v3")

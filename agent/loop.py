@@ -6,6 +6,7 @@ from pathlib import Path
 from .tools import WRITE_TOOLS, ToolOutcome, cause_of
 
 PROMPTS_DIR = Path(__file__).parent / "prompts"
+DEFAULT_PROMPT = "v3"
 DEFAULT_MAX_TOKENS = 1024
 DEFAULT_MAX_STEPS = 8
 
@@ -63,7 +64,7 @@ def no_description(name: str, tool_input: dict) -> str:
     raise RuntimeError(f"no confirmation text is available for {name}.")
 
 
-def load_system_prompt(version: str = "v2") -> str:
+def load_system_prompt(version: str = DEFAULT_PROMPT) -> str:
     """Prompt files are frozen once used: change the wording in a new file (system_v2.md), so eval runs stay comparable."""
     return (PROMPTS_DIR / f"system_{version}.md").read_text(encoding="utf-8").strip()
 
