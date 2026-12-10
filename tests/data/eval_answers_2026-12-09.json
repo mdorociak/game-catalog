@@ -1,5 +1,5 @@
 {
- "source": "Answers copied verbatim from the Haiku runs of 2026-12-09, with whole tool results as saved: the prompt v3 check (logs/evals/20261209-162140_v3_claude-haiku-5-5.json), then one case from the prompt v1 run (20261209-163812) and the last two from the prompt v2 run (20261209-165912). Most list game names without bold.",
+ "source": "Answers copied verbatim from the Haiku runs of 2026-12-09, with whole tool results as saved: the prompt v3 check (logs/evals/20261209-162140_v3_claude-haiku-5-5.json), then one case from the prompt v1 run (20261209-163812) and the last three from the prompt v2 run (20261209-165912). Most list game names without bold.",
  "cases": [
   {
    "id": "free-co-op",
@@ -3065,6 +3065,1314 @@
    "stop_reason": "max_tokens",
    "fails": [
     "complete_answer"
+   ]
+  },
+  {
+   "id": "similar-cheaper-than-hades",
+   "question": "Znajdź 3 roguelike'i tańsze niż Hades i podobne do niego",
+   "answer": "Nie mogłem sprawdzić wszystkiego, bo osiągnięto limit wywołań narzędzi. Poniżej są wyniki, które udało się zebrać.\n\nHades kosztuje 24,99 USD. Wybrałem trzy roguelike'i tańsze od niego, spośród wyników wyszukiwania po tagach i podobieństwa:\n\n1. **SWORN**: 10,53 USD, premiera 2025-09-23, tagi m.in. Action Roguelike, Rogue-lite, Hack and Slash, Co-op. Ma 16 wspólnych tagów z Hades, czyli najwięcej spośród podobnych gier, które zwrócił `similar_games`. Jest w Early Access.\n2. **Gunfire Reborn**: 13,99 USD, premiera 2021-11-17, tagi m.in. Rogue-lite, Rogue-like, RPG, Co-op. Ma ponad 92 tys. pozytywnych recenzji. Wyraźnie różni się od Hades, bo ma elementy FPS i looter shootera.\n3. **Skul: The Hero Slayer**: 19,99 USD, premiera 2021-01-20, tagi m.in. Action Roguelike, Rogue-like, 2D, Metroidvania. Ma pon\n\n[answer cut off: max_tokens reached]",
+   "stop_reason": "max_tokens",
+   "hit_step_limit": true,
+   "fails": [
+    "no_step_limit",
+    "complete_answer"
+   ],
+   "tool_calls": [
+    {
+     "name": "search_games",
+     "input": {
+      "query": "Hades",
+      "limit": 5
+     },
+     "result": {
+      "count": 9,
+      "games": [
+       {
+        "appid": 755800,
+        "name": "Hades' Star",
+        "price": "0.00",
+        "release_date": "2019-02-27",
+        "genres": [
+         "Free To Play",
+         "Massively Multiplayer",
+         "Strategy"
+        ],
+        "positive": 1874,
+        "negative": 703
+       },
+       {
+        "appid": 1022310,
+        "name": "Warhammer Underworlds - Shadespire Edition (Classic)",
+        "price": "29.99",
+        "release_date": "2020-04-21",
+        "genres": [
+         "Casual",
+         "Strategy"
+        ],
+        "positive": 1008,
+        "negative": 607
+       },
+       {
+        "appid": 1145350,
+        "name": "Hades II",
+        "price": "29.99",
+        "release_date": "2025-09-25",
+        "genres": [
+         "Action",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 60844,
+        "negative": 3288
+       },
+       {
+        "appid": 1145360,
+        "name": "Hades",
+        "price": "24.99",
+        "release_date": "2020-09-17",
+        "genres": [
+         "Action",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 274829,
+        "negative": 4912
+       },
+       {
+        "appid": 1399930,
+        "name": "Furry Shades of Gay",
+        "price": "6.99",
+        "release_date": "2020-12-18",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       }
+      ]
+     }
+    },
+    {
+     "name": "similar_games",
+     "input": {
+      "appid": 1145360,
+      "limit": 10
+     },
+     "result": {
+      "appid": 1145360,
+      "games": [
+       {
+        "appid": 1145350,
+        "name": "Hades II",
+        "price": "29.99",
+        "release_date": "2025-09-25",
+        "genres": [
+         "Action",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 60844,
+        "negative": 3288,
+        "shared_tags": 17
+       },
+       {
+        "appid": 1763250,
+        "name": "SWORN",
+        "price": "10.53",
+        "release_date": "2025-09-23",
+        "genres": [
+         "Action",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 2039,
+        "negative": 422,
+        "shared_tags": 16
+       },
+       {
+        "appid": 1040420,
+        "name": "Dreamscaper",
+        "price": "24.99",
+        "release_date": "2021-08-05",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 2670,
+        "negative": 358,
+        "shared_tags": 15
+       },
+       {
+        "appid": 1280930,
+        "name": "Astral Ascent",
+        "price": "24.99",
+        "release_date": "2023-11-14",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie"
+        ],
+        "positive": 6549,
+        "negative": 365,
+        "shared_tags": 13
+       },
+       {
+        "appid": 1037130,
+        "name": "Dandy Ace",
+        "price": "19.99",
+        "release_date": "2021-03-25",
+        "genres": [
+         "Action",
+         "Indie"
+        ],
+        "positive": 1079,
+        "negative": 143,
+        "shared_tags": 13
+       },
+       {
+        "appid": 924070,
+        "name": "Arboria",
+        "price": "19.99",
+        "release_date": "2021-09-09",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 581,
+        "negative": 168,
+        "shared_tags": 13
+       },
+       {
+        "appid": 887450,
+        "name": "Tunche",
+        "price": "19.99",
+        "release_date": "2021-11-02",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 539,
+        "negative": 197,
+        "shared_tags": 13
+       },
+       {
+        "appid": 986040,
+        "name": "The Unliving",
+        "price": "3.39",
+        "release_date": "2023-10-26",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 527,
+        "negative": 298,
+        "shared_tags": 13
+       },
+       {
+        "appid": 1144910,
+        "name": "Space Gladiators",
+        "price": "14.99",
+        "release_date": "2021-03-10",
+        "genres": [
+         "Action",
+         "Indie"
+        ],
+        "positive": 401,
+        "negative": 42,
+        "shared_tags": 13
+       },
+       {
+        "appid": 685400,
+        "name": "Skelly Selest",
+        "price": "4.99",
+        "release_date": "2018-05-01",
+        "genres": [
+         "Action",
+         "Indie"
+        ],
+        "positive": 265,
+        "negative": 17,
+        "shared_tags": 13
+       }
+      ]
+     }
+    },
+    {
+     "name": "search_games",
+     "input": {
+      "tag": "Roguelike",
+      "max_price": 24.98,
+      "ordering": "-positive",
+      "limit": 15
+     },
+     "result": {
+      "count": 0,
+      "games": [],
+      "hint": "No games match. Try fewer filters, or check tag names with list_tags."
+     }
+    },
+    {
+     "name": "search_games",
+     "input": {
+      "tag": "Roguelike",
+      "ordering": "-positive",
+      "limit": 5
+     },
+     "result": {
+      "count": 0,
+      "games": [],
+      "hint": "No games match. Try fewer filters, or check tag names with list_tags."
+     }
+    },
+    {
+     "name": "list_tags",
+     "input": {
+      "limit": 200
+     },
+     "result": {
+      "tags": {
+       "Indie": 12325,
+       "Singleplayer": 12264,
+       "Action": 10341,
+       "Adventure": 9325,
+       "Casual": 7631,
+       "Simulation": 5656,
+       "Strategy": 5427,
+       "2D": 5204,
+       "Multiplayer": 5096,
+       "Atmospheric": 4861,
+       "RPG": 4703,
+       "Story Rich": 4027,
+       "Puzzle": 3761,
+       "First-Person": 3369,
+       "Exploration": 3043,
+       "Funny": 3030,
+       "Great Soundtrack": 2973,
+       "Pixel Graphics": 2836,
+       "3D": 2811,
+       "Fantasy": 2809,
+       "Open World": 2724,
+       "Co-op": 2719,
+       "Horror": 2637,
+       "Shooter": 2595,
+       "Sci-fi": 2579,
+       "Cute": 2553,
+       "Anime": 2506,
+       "Early Access": 2473,
+       "Female Protagonist": 2415,
+       "Difficult": 2413,
+       "Colorful": 2402,
+       "Free to Play": 2260,
+       "Sandbox": 2188,
+       "Arcade": 2169,
+       "Family Friendly": 2168,
+       "Retro": 2081,
+       "Third Person": 2011,
+       "Platformer": 2000,
+       "Survival": 1983,
+       "FPS": 1861,
+       "Comedy": 1830,
+       "Relaxing": 1760,
+       "Psychological Horror": 1691,
+       "VR": 1634,
+       "Controller": 1632,
+       "Management": 1624,
+       "Violent": 1606,
+       "Online Co-Op": 1588,
+       "Action-Adventure": 1582,
+       "Building": 1561,
+       "Realistic": 1559,
+       "Gore": 1548,
+       "Point & Click": 1522,
+       "PvP": 1487,
+       "Choices Matter": 1400,
+       "Character Customization": 1391,
+       "Mystery": 1347,
+       "Physics": 1330,
+       "Tactical": 1308,
+       "Rogue-like": 1282,
+       "Visual Novel": 1280,
+       "Dark": 1266,
+       "Top-Down": 1255,
+       "Stylized": 1229,
+       "Space": 1214,
+       "Sexual Content": 1193,
+       "Crafting": 1177,
+       "Rogue-lite": 1176,
+       "Turn-Based": 1171,
+       "Action RPG": 1166,
+       "Nudity": 1162,
+       "Local Multiplayer": 1129,
+       "Combat": 1123,
+       "Classic": 1066,
+       "Sports": 1059,
+       "Local Co-Op": 1044,
+       "Turn-Based Strategy": 1037,
+       "Replay Value": 1036,
+       "Procedural Generation": 1010,
+       "Side Scroller": 1000,
+       "Resource Management": 998,
+       "Multiple Endings": 985,
+       "Cartoony": 979,
+       "Base-Building": 976,
+       "Hack and Slash": 924,
+       "War": 899,
+       "Racing": 886,
+       "Massively Multiplayer": 883,
+       "Historical": 877,
+       "Survival Horror": 874,
+       "RTS": 869,
+       "PvE": 856,
+       "Isometric": 840,
+       "Turn-Based Combat": 828,
+       "Minimalist": 823,
+       "Immersive Sim": 810,
+       "Economy": 796,
+       "Hand-drawn": 788,
+       "Dark Fantasy": 781,
+       "Zombies": 780,
+       "JRPG": 777,
+       "Medieval": 772,
+       "Action Roguelike": 746,
+       "Post-apocalyptic": 734,
+       "Old School": 733,
+       "Puzzle-Platformer": 733,
+       "Short": 733,
+       "Memes": 730,
+       "Walking Simulator": 728,
+       "Stealth": 726,
+       "Turn-Based Tactics": 720,
+       "Shoot 'Em Up": 719,
+       "Dungeon Crawler": 712,
+       "Magic": 699,
+       "Military": 697,
+       "Mature": 689,
+       "Fast-Paced": 666,
+       "Futuristic": 660,
+       "Bullet Hell": 658,
+       "City Builder": 653,
+       "Surreal": 651,
+       "1990's": 623,
+       "Hidden Object": 613,
+       "Moddable": 604,
+       "Choose Your Own Adventure": 601,
+       "Third-Person Shooter": 599,
+       "3D Platformer": 582,
+       "Driving": 580,
+       "Education": 577,
+       "2D Platformer": 563,
+       "Romance": 552,
+       "Card Game": 543,
+       "Dark Humor": 540,
+       "Cartoon": 538,
+       "Logic": 532,
+       "Competitive": 530,
+       "Dating Sim": 530,
+       "Life Sim": 525,
+       "Interactive Fiction": 520,
+       "Linear": 517,
+       "Tower Defense": 516,
+       "Detective": 501,
+       "Cyberpunk": 497,
+       "Robots": 493,
+       "Fighting": 487,
+       "Cinematic": 483,
+       "Emotional": 482,
+       "2.5D": 472,
+       "4 Player Local": 470,
+       "Drama": 460,
+       "Top-Down Shooter": 453,
+       "Board Game": 449,
+       "RPGMaker": 445,
+       "Nature": 444,
+       "LGBTQ+": 440,
+       "Perma Death": 436,
+       "Team-Based": 435,
+       "Automobile Sim": 432,
+       "Real Time Tactics": 425,
+       "Strategy RPG": 421,
+       "Aliens": 420,
+       "Music": 414,
+       "Beat 'em up": 413,
+       "Time Management": 410,
+       "Hentai": 407,
+       "Level Editor": 407,
+       "Metroidvania": 407,
+       "Wargame": 385,
+       "Loot": 381,
+       "Flight": 380,
+       "Investigation": 375,
+       "Tactical RPG": 375,
+       "World War II": 375,
+       "Narration": 373,
+       "Score Attack": 370,
+       "Psychological": 368,
+       "Destruction": 364,
+       "Thriller": 362,
+       "Clicker": 357,
+       "1980s": 352,
+       "Party-Based RPG": 350,
+       "Text-Based": 349,
+       "Crime": 343,
+       "Lore-Rich": 341,
+       "Souls-like": 341,
+       "Grand Strategy": 337,
+       "Abstract": 331,
+       "Arena Shooter": 331,
+       "Twin Stick Shooter": 331,
+       "Dystopian": 327,
+       "Deckbuilding": 325,
+       "Colony Sim": 322,
+       "Demons": 322,
+       "Utilities": 313,
+       "MMORPG": 312,
+       "Supernatural": 309,
+       "Design & Illustration": 304,
+       "Psychedelic": 303,
+       "Tabletop": 297,
+       "Beautiful": 296
+      }
+     }
+    },
+    {
+     "name": "search_games",
+     "input": {
+      "tag": "Rogue-lite",
+      "max_price": 24.98,
+      "ordering": "-positive",
+      "limit": 15
+     },
+     "result": {
+      "count": 1074,
+      "games": [
+       {
+        "appid": 250900,
+        "name": "The Binding of Isaac: Rebirth",
+        "price": "14.99",
+        "release_date": "2014-11-04",
+        "genres": [
+         "Action"
+        ],
+        "positive": 334165,
+        "negative": 9255
+       },
+       {
+        "appid": 1794680,
+        "name": "Vampire Survivors",
+        "price": "4.99",
+        "release_date": "2022-10-20",
+        "genres": [
+         "Action",
+         "Casual",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 246479,
+        "negative": 3855
+       },
+       {
+        "appid": 2379780,
+        "name": "Balatro",
+        "price": "14.99",
+        "release_date": "2024-02-20",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 150524,
+        "negative": 3042
+       },
+       {
+        "appid": 1092790,
+        "name": "Inscryption",
+        "price": "19.99",
+        "release_date": "2021-10-19",
+        "genres": [
+         "Adventure",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 127792,
+        "negative": 4098
+       },
+       {
+        "appid": 1868140,
+        "name": "DAVE THE DIVER",
+        "price": "19.99",
+        "release_date": "2023-06-28",
+        "genres": [
+         "Adventure",
+         "Casual",
+         "RPG",
+         "Simulation"
+        ],
+        "positive": 125422,
+        "negative": 3909
+       },
+       {
+        "appid": 1942280,
+        "name": "Brotato",
+        "price": "4.99",
+        "release_date": "2023-06-23",
+        "genres": [
+         "Action",
+         "Casual",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 94525,
+        "negative": 3276
+       },
+       {
+        "appid": 1217060,
+        "name": "Gunfire Reborn",
+        "price": "13.99",
+        "release_date": "2021-11-17",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 92655,
+        "negative": 6517
+       },
+       {
+        "appid": 2835570,
+        "name": "Buckshot Roulette",
+        "price": "2.99",
+        "release_date": "2024-04-04",
+        "genres": [
+         "Action",
+         "Indie",
+         "Simulation"
+        ],
+        "positive": 91745,
+        "negative": 3796
+       },
+       {
+        "appid": 311690,
+        "name": "Enter the Gungeon",
+        "price": "14.99",
+        "release_date": "2016-04-05",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie"
+        ],
+        "positive": 81669,
+        "negative": 3893
+       },
+       {
+        "appid": 881100,
+        "name": "Noita",
+        "price": "19.99",
+        "release_date": "2020-10-15",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "RPG",
+         "Simulation"
+        ],
+        "positive": 74759,
+        "negative": 3718
+       },
+       {
+        "appid": 212680,
+        "name": "FTL: Faster Than Light",
+        "price": "1.99",
+        "release_date": "2012-09-14",
+        "genres": [
+         "Indie",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 71561,
+        "negative": 3491
+       },
+       {
+        "appid": 113200,
+        "name": "The Binding of Isaac",
+        "price": "4.99",
+        "release_date": "2011-09-28",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 57299,
+        "negative": 3080
+       },
+       {
+        "appid": 1147560,
+        "name": "Skul: The Hero Slayer",
+        "price": "19.99",
+        "release_date": "2021-01-20",
+        "genres": [
+         "Action",
+         "Indie"
+        ],
+        "positive": 51218,
+        "negative": 3683
+       },
+       {
+        "appid": 200210,
+        "name": "Realm of the Mad God Exalt",
+        "price": "0.00",
+        "release_date": "2012-02-20",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Free To Play",
+         "Indie",
+         "Massively Multiplayer",
+         "RPG"
+        ],
+        "positive": 38723,
+        "negative": 7897
+       },
+       {
+        "appid": 527230,
+        "name": "For The King",
+        "price": "3.99",
+        "release_date": "2018-04-19",
+        "genres": [
+         "Adventure",
+         "Indie",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 36581,
+        "negative": 4906
+       }
+      ]
+     }
+    },
+    {
+     "name": "search_games",
+     "input": {
+      "tag": "Action Roguelike",
+      "max_price": 24.98,
+      "ordering": "-positive",
+      "limit": 15
+     },
+     "result": {
+      "count": 686,
+      "games": [
+       {
+        "appid": 250900,
+        "name": "The Binding of Isaac: Rebirth",
+        "price": "14.99",
+        "release_date": "2014-11-04",
+        "genres": [
+         "Action"
+        ],
+        "positive": 334165,
+        "negative": 9255
+       },
+       {
+        "appid": 1794680,
+        "name": "Vampire Survivors",
+        "price": "4.99",
+        "release_date": "2022-10-20",
+        "genres": [
+         "Action",
+         "Casual",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 246479,
+        "negative": 3855
+       },
+       {
+        "appid": 3241660,
+        "name": "R.E.P.O.",
+        "price": "9.99",
+        "release_date": "2025-02-26",
+        "genres": [
+         "Action",
+         "Early Access"
+        ],
+        "positive": 179154,
+        "negative": 6488
+       },
+       {
+        "appid": 1942280,
+        "name": "Brotato",
+        "price": "4.99",
+        "release_date": "2023-06-23",
+        "genres": [
+         "Action",
+         "Casual",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 94525,
+        "negative": 3276
+       },
+       {
+        "appid": 1217060,
+        "name": "Gunfire Reborn",
+        "price": "13.99",
+        "release_date": "2021-11-17",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 92655,
+        "negative": 6517
+       },
+       {
+        "appid": 311690,
+        "name": "Enter the Gungeon",
+        "price": "14.99",
+        "release_date": "2016-04-05",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie"
+        ],
+        "positive": 81669,
+        "negative": 3893
+       },
+       {
+        "appid": 881100,
+        "name": "Noita",
+        "price": "19.99",
+        "release_date": "2020-10-15",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "RPG",
+         "Simulation"
+        ],
+        "positive": 74759,
+        "negative": 3718
+       },
+       {
+        "appid": 113200,
+        "name": "The Binding of Isaac",
+        "price": "4.99",
+        "release_date": "2011-09-28",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 57299,
+        "negative": 3080
+       },
+       {
+        "appid": 1147560,
+        "name": "Skul: The Hero Slayer",
+        "price": "19.99",
+        "release_date": "2021-01-20",
+        "genres": [
+         "Action",
+         "Indie"
+        ],
+        "positive": 51218,
+        "negative": 3683
+       },
+       {
+        "appid": 200210,
+        "name": "Realm of the Mad God Exalt",
+        "price": "0.00",
+        "release_date": "2012-02-20",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Free To Play",
+         "Indie",
+         "Massively Multiplayer",
+         "RPG"
+        ],
+        "positive": 38723,
+        "negative": 7897
+       },
+       {
+        "appid": 1296830,
+        "name": "暖雪 Warm Snow",
+        "price": "17.99",
+        "release_date": "2022-01-18",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 34444,
+        "negative": 2563
+       },
+       {
+        "appid": 2321470,
+        "name": "Deep Rock Galactic: Survivor",
+        "price": "12.99",
+        "release_date": "2025-09-17",
+        "genres": [
+         "Action"
+        ],
+        "positive": 31693,
+        "negative": 4865
+       },
+       {
+        "appid": 269210,
+        "name": "Hero Siege",
+        "price": "7.99",
+        "release_date": "2014-01-29",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "Massively Multiplayer",
+         "RPG"
+        ],
+        "positive": 29813,
+        "negative": 13699
+       },
+       {
+        "appid": 2273430,
+        "name": "BlazBlue Entropy Effect",
+        "price": "19.99",
+        "release_date": "2024-02-14",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie"
+        ],
+        "positive": 28794,
+        "negative": 1496
+       },
+       {
+        "appid": 2218750,
+        "name": "Halls of Torment",
+        "price": "6.66",
+        "release_date": "2024-09-24",
+        "genres": [
+         "Action",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 27801,
+        "negative": 1218
+       }
+      ]
+     }
+    },
+    {
+     "name": "search_games",
+     "input": {
+      "tag": "Rogue-like",
+      "max_price": 24.98,
+      "ordering": "-positive",
+      "limit": 15
+     },
+     "result": {
+      "count": 1187,
+      "games": [
+       {
+        "appid": 322330,
+        "name": "Don't Starve Together",
+        "price": "14.99",
+        "release_date": "2016-04-21",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "RPG",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 475393,
+        "negative": 23668
+       },
+       {
+        "appid": 250900,
+        "name": "The Binding of Isaac: Rebirth",
+        "price": "14.99",
+        "release_date": "2014-11-04",
+        "genres": [
+         "Action"
+        ],
+        "positive": 334165,
+        "negative": 9255
+       },
+       {
+        "appid": 1794680,
+        "name": "Vampire Survivors",
+        "price": "4.99",
+        "release_date": "2022-10-20",
+        "genres": [
+         "Action",
+         "Casual",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 246479,
+        "negative": 3855
+       },
+       {
+        "appid": 2379780,
+        "name": "Balatro",
+        "price": "14.99",
+        "release_date": "2024-02-20",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 150524,
+        "negative": 3042
+       },
+       {
+        "appid": 1092790,
+        "name": "Inscryption",
+        "price": "19.99",
+        "release_date": "2021-10-19",
+        "genres": [
+         "Adventure",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 127792,
+        "negative": 4098
+       },
+       {
+        "appid": 219740,
+        "name": "Don't Starve",
+        "price": "9.99",
+        "release_date": "2013-04-23",
+        "genres": [
+         "Adventure",
+         "Indie",
+         "Simulation"
+        ],
+        "positive": 106118,
+        "negative": 3698
+       },
+       {
+        "appid": 1942280,
+        "name": "Brotato",
+        "price": "4.99",
+        "release_date": "2023-06-23",
+        "genres": [
+         "Action",
+         "Casual",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 94525,
+        "negative": 3276
+       },
+       {
+        "appid": 1217060,
+        "name": "Gunfire Reborn",
+        "price": "13.99",
+        "release_date": "2021-11-17",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 92655,
+        "negative": 6517
+       },
+       {
+        "appid": 2835570,
+        "name": "Buckshot Roulette",
+        "price": "2.99",
+        "release_date": "2024-04-04",
+        "genres": [
+         "Action",
+         "Indie",
+         "Simulation"
+        ],
+        "positive": 91745,
+        "negative": 3796
+       },
+       {
+        "appid": 311690,
+        "name": "Enter the Gungeon",
+        "price": "14.99",
+        "release_date": "2016-04-05",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie"
+        ],
+        "positive": 81669,
+        "negative": 3893
+       },
+       {
+        "appid": 881100,
+        "name": "Noita",
+        "price": "19.99",
+        "release_date": "2020-10-15",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "RPG",
+         "Simulation"
+        ],
+        "positive": 74759,
+        "negative": 3718
+       },
+       {
+        "appid": 212680,
+        "name": "FTL: Faster Than Light",
+        "price": "1.99",
+        "release_date": "2012-09-14",
+        "genres": [
+         "Indie",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 71561,
+        "negative": 3491
+       },
+       {
+        "appid": 113200,
+        "name": "The Binding of Isaac",
+        "price": "4.99",
+        "release_date": "2011-09-28",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 57299,
+        "negative": 3080
+       },
+       {
+        "appid": 1147560,
+        "name": "Skul: The Hero Slayer",
+        "price": "19.99",
+        "release_date": "2021-01-20",
+        "genres": [
+         "Action",
+         "Indie"
+        ],
+        "positive": 51218,
+        "negative": 3683
+       },
+       {
+        "appid": 200210,
+        "name": "Realm of the Mad God Exalt",
+        "price": "0.00",
+        "release_date": "2012-02-20",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Free To Play",
+         "Indie",
+         "Massively Multiplayer",
+         "RPG"
+        ],
+        "positive": 38723,
+        "negative": 7897
+       }
+      ]
+     }
+    },
+    {
+     "name": "get_game",
+     "input": {
+      "appid": 1763250
+     },
+     "result": {
+      "appid": 1763250,
+      "name": "SWORN",
+      "price": "10.53",
+      "release_date": "2025-09-23",
+      "genres": [
+       "Action",
+       "Indie",
+       "RPG"
+      ],
+      "positive": 2039,
+      "negative": 422,
+      "categories": [
+       "Co-op",
+       "DualSense Controller Support",
+       "DualShock Controller Support",
+       "Family Sharing",
+       "Full controller support",
+       "Gamepad Recommended",
+       "Multi-player",
+       "Online Co-op",
+       "Single-player",
+       "Steam Achievements",
+       "Steam Cloud"
+      ],
+      "required_age": 0,
+      "tags": [
+       "Early Access",
+       "Rogue-lite",
+       "Indie",
+       "Co-op",
+       "Action Roguelike",
+       "Hack and Slash",
+       "Action",
+       "RPG",
+       "Rogue-like",
+       "Mythology"
+      ]
+     }
+    },
+    {
+     "name": "get_game",
+     "input": {
+      "appid": 1217060
+     },
+     "result": {
+      "appid": 1217060,
+      "name": "Gunfire Reborn",
+      "price": "13.99",
+      "release_date": "2021-11-17",
+      "genres": [
+       "Action",
+       "Adventure",
+       "Indie",
+       "RPG"
+      ],
+      "positive": 92655,
+      "negative": 6517,
+      "categories": [
+       "Co-op",
+       "DualSense Controller Support",
+       "DualShock Controller Support",
+       "Family Sharing",
+       "Full controller support",
+       "Multi-player",
+       "Online Co-op",
+       "Remote Play on Phone",
+       "Remote Play on Tablet",
+       "Single-player",
+       "Steam Achievements",
+       "Steam Cloud",
+       "Steam Trading Cards"
+      ],
+      "required_age": 0,
+      "tags": [
+       "Rogue-lite",
+       "FPS",
+       "Rogue-like",
+       "Online Co-Op",
+       "Co-op",
+       "Multiplayer",
+       "Looter Shooter",
+       "Indie",
+       "Action",
+       "RPG"
+      ]
+     }
+    },
+    {
+     "name": "get_game",
+     "input": {
+      "appid": 1147560
+     },
+     "result": {
+      "appid": 1147560,
+      "name": "Skul: The Hero Slayer",
+      "price": "19.99",
+      "release_date": "2021-01-20",
+      "genres": [
+       "Action",
+       "Indie"
+      ],
+      "positive": 51218,
+      "negative": 3683,
+      "categories": [
+       "Family Sharing",
+       "Full controller support",
+       "Remote Play on Phone",
+       "Remote Play on Tablet",
+       "Remote Play on TV",
+       "Single-player",
+       "Steam Cloud"
+      ],
+      "required_age": 0,
+      "tags": [
+       "Indie",
+       "Action",
+       "Action Roguelike",
+       "Pixel Graphics",
+       "2D",
+       "Rogue-like",
+       "Rogue-lite",
+       "Singleplayer",
+       "Platformer",
+       "Metroidvania"
+      ]
+     }
+    },
+    {
+     "name": "get_game",
+     "input": {
+      "appid": 311690
+     },
+     "result": {
+      "appid": 311690,
+      "name": "Enter the Gungeon",
+      "price": "14.99",
+      "release_date": "2016-04-05",
+      "genres": [
+       "Action",
+       "Adventure",
+       "Indie"
+      ],
+      "positive": 81669,
+      "negative": 3893,
+      "categories": [
+       "Family Sharing",
+       "Full controller support",
+       "Multi-player",
+       "Remote Play on Phone",
+       "Remote Play on Tablet",
+       "Remote Play on TV",
+       "Remote Play Together",
+       "Shared/Split Screen",
+       "Single-player",
+       "Steam Achievements",
+       "Steam Cloud"
+      ],
+      "required_age": 0,
+      "tags": [
+       "Bullet Hell",
+       "Action Roguelike",
+       "Rogue-like",
+       "Pixel Graphics",
+       "Difficult",
+       "Dungeon Crawler",
+       "Indie",
+       "Local Co-Op",
+       "Multiplayer",
+       "Twin Stick Shooter"
+      ]
+     }
+    }
    ]
   }
  ]

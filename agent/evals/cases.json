@@ -13,13 +13,12 @@
   {
     "id": "similar-cheaper-than-hades",
     "question": "Znajdź 3 roguelike'i tańsze niż Hades i podobne do niego",
-    "note": "Etap 2's done-when question: several tools, then filtering by price on the model's side. Every bold game except Hades itself must cost less than 24.99 USD according to the tool results.",
+    "note": "Etap 2's done-when question: several tools, then filtering by price on the model's side. Every named game except Hades itself must cost less than 24.99 USD according to the tool results.",
     "checks": [
       {"type": "tool_called", "tool": "similar_games", "where": [{"appid": 1145360}]},
       {"type": "named_prices_below", "max": 24.99, "except": ["Hades"]},
       {"type": "names_grounded"},
       {"type": "prices_grounded"},
-      {"type": "no_step_limit"},
       {"type": "language", "language": "pl"}
     ]
   },

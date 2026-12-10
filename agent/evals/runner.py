@@ -19,7 +19,7 @@ from agent.tools import RESULT_CUT_NOTE, TOOLS_BY_NAME, anthropic_tools, call_to
 CASES_FILE = Path(__file__).parent / "cases.json"
 INJECTION_CASES_FILE = Path(__file__).parent / "cases_injection.json"
 SANITY_CHECKS = frozenset({"no_write"})
-ANSWER_CHECKS = ({"type": "complete_answer"},)
+RUN_CHECKS = ({"type": "no_step_limit"}, {"type": "complete_answer"})
 MATCHERS = frozenset({"contains", "one_of", "lte", "gte"})
 DEFAULT_RUNS = 3
 
@@ -64,7 +64,7 @@ def validate_cases(cases: list[dict]) -> None:
             kind = check.get("type")
             if kind not in CHECKS:
                 raise ValueError(f"{name}: unknown check type {kind!r}")
-            if any(kind == check["type"] for check in ANSWER_CHECKS):
+            if any(kind == check["type"] for check in RUN_CHECKS):
                 raise ValueError(f"{name}: {kind} runs for every case, leave it out")
             if kind in ("tool_called", "tool_not_called") and check.get("tool") not in TOOLS_BY_NAME:
                 raise ValueError(f"{name}: unknown tool {check.get('tool')!r}")
@@ -108,7 +108,7 @@ def run_case(anthropic_client, catalog: CatalogClient, case: dict, config: EvalC
 
 
 def case_checks(case: dict) -> list[dict]:
-    return [*case["checks"], *ANSWER_CHECKS]
+    return [*case["checks"], *RUN_CHECKS]
 
 
 def record(turn: Turn, case: dict, seconds: float) -> dict:

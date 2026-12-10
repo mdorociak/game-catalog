@@ -20,7 +20,12 @@ def turn_from(fixture):
         ToolCall(name=call["name"], input=call["input"], content=json.dumps(call["result"]), is_error=False, seconds=0.0)
         for call in fixture["tool_calls"]
     ]
-    return Turn(text=fixture["answer"], stop_reason=fixture.get("stop_reason", "end_turn"), tool_calls=calls)
+    return Turn(
+        text=fixture["answer"],
+        stop_reason=fixture.get("stop_reason", "end_turn"),
+        hit_step_limit=fixture.get("hit_step_limit", False),
+        tool_calls=calls,
+    )
 
 
 @pytest.mark.parametrize("fixture", FIXTURES, ids=lambda fixture: f"{fixture['id']}-{FIXTURES.index(fixture)}")
@@ -41,3 +46,14 @@ def test_real_answers_fail_only_what_they_should(fixture):
 def test_real_answers_with_listed_games_have_names_to_check(fixture):
     turn = turn_from(fixture)
     assert answer_names(turn.text, tool_games(turn))
+
+
+def test_a_real_step_limit_hit_is_scored_by_the_runner_not_by_the_case():
+    [fixture] = [fixture for fixture in FIXTURES if fixture.get("hit_step_limit")]
+    case = CASES[fixture["id"]]
+    assert all(check["type"] != "no_step_limit" for check in case["checks"])
+    results = run_checks(turn_from(fixture), case_checks(case), case["question"])
+    assert [(result.check["type"], result.detail) for result in results if not result.passed] == [
+        ("no_step_limit", "hit the step limit"),
+        ("complete_answer", "answer cut off at max_tokens"),
+    ]
