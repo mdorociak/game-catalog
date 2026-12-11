@@ -1,0 +1,2344 @@
+{
+ "source": "Answers copied verbatim from the Haiku v2 runs of 2026-12-06. From 20261206-180852 and 20261206-182526 (relaxing-evening): those files kept only 500 characters of each tool result, so their search results are rebuilt from data/game_features.csv with the games each answer names; the Bloodborne and compare results are the originals, which fit in 500 characters (the cut 'Blood' search is replaced by an empty result, which the not-found checks do not depend on). From 20261206-190935 (the last three cases): whole tool results, as saved. 'fails' lists the checks a case is expected to fail: cut-off answers fail complete_answer.",
+ "cases": [
+  {
+   "id": "free-co-op",
+   "question": "Darmowe gry co-op",
+   "answer": "Znalazłem 911 darmowych gier oznaczonych kategorią **Co-op** w katalogu. Poniżej 20 najwyżej ocenianych (sortowanie według liczby pozytywnych recenzji). Wszystkie kosztują 0,00 USD.\n\n1. **Dota 2**: Action, Free To Play, Strategy (2 037 143 pozytywnych recenzji)\n2. **Grand Theft Auto V Legacy**: Action, Adventure (1 739 980)\n3. **Tom Clancy's Rainbow Six Siege**: Action, Free To Play (1 172 854)\n4. **Apex Legends™**: Action, Adventure, Free To Play (668 053)\n5. **Warframe**: Action, Free To Play, RPG (545 393)\n6. **Rocket League®**: Action, Indie, Racing, Sports (509 445)\n7. **Unturned**: Action, Adventure, Casual, Free To Play, Indie (506 516)\n8. **Destiny 2**: Action, Adventure, Free To Play (497 891)\n9. **War Thunder**: Action, Free To Play, Massively Multiplayer, Simulation (484 469)\n10. **Fall Guys**: Action, Casual, Indie, Massively Multiplayer, Sports (385 154)\n11. **Brawlhalla**: Action, Free To Play, Indie (314 809)\n12. **Forza Horizon 4**: Racing (263 942)\n13. **Marvel Rivals**: Action, Adventure, Casual, Free To Play, Massively Multiplayer, Racing, RPG, Strategy (228 817)\n14. **Path of Exile**: Action, Adventure, Free To Play, Indie, Massively Multiplayer, RPG (209 822)\n15. **VRChat**: Adventure, Casual, Early Access, Free To Play, Massively Multiplayer, Simulation, Sports (181 623)\n16. **theHunter: Call of the Wild™**: Adventure, Simulation, Sports (157 641)\n17. **Lost Ark**: Action, Adventure, Free To Play, Massively Multiplayer, RPG (143 481)\n18. **Crab Game**: Action, Casual, Free To Play, Indie, Racing (139 538)\n19. **World of Tanks Blitz**: Action, Free To Play, Massively Multiplayer, Simulation, Strategy (116 407)\n20. **World of Warships**: Action, Free To Play, Massively Multiplayer, Simulation, Strategy (112 887)\n\n[answer cut off: max_tokens reached]",
+   "tool_calls": [
+    {
+     "name": "search_games",
+     "input": {
+      "is_free": true,
+      "category": "Co-op",
+      "ordering": "-positive",
+      "limit": 20
+     },
+     "result": {
+      "count": 20,
+      "games": [
+       {
+        "appid": 1172470,
+        "name": "Apex Legends™",
+        "price": "0.00",
+        "release_date": "2020-11-04",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Free To Play"
+        ],
+        "positive": 668053,
+        "negative": 326926
+       },
+       {
+        "appid": 291550,
+        "name": "Brawlhalla",
+        "price": "0.00",
+        "release_date": "2017-10-17",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Indie"
+        ],
+        "positive": 314809,
+        "negative": 71647
+       },
+       {
+        "appid": 1782210,
+        "name": "Crab Game",
+        "price": "0.00",
+        "release_date": "2021-10-29",
+        "genres": [
+         "Action",
+         "Casual",
+         "Free To Play",
+         "Indie",
+         "Racing"
+        ],
+        "positive": 139538,
+        "negative": 12895
+       },
+       {
+        "appid": 1085660,
+        "name": "Destiny 2",
+        "price": "0.00",
+        "release_date": "2019-10-01",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Free To Play"
+        ],
+        "positive": 497891,
+        "negative": 127725
+       },
+       {
+        "appid": 570,
+        "name": "Dota 2",
+        "price": "0.00",
+        "release_date": "2013-07-09",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Strategy"
+        ],
+        "positive": 2037143,
+        "negative": 461826
+       },
+       {
+        "appid": 1097150,
+        "name": "Fall Guys",
+        "price": "0.00",
+        "release_date": "2020-08-03",
+        "genres": [
+         "Action",
+         "Casual",
+         "Indie",
+         "Massively Multiplayer",
+         "Sports"
+        ],
+        "positive": 385154,
+        "negative": 88589
+       },
+       {
+        "appid": 1293830,
+        "name": "Forza Horizon 4",
+        "price": "0.00",
+        "release_date": "2021-03-09",
+        "genres": [
+         "Racing"
+        ],
+        "positive": 263942,
+        "negative": 26975
+       },
+       {
+        "appid": 271590,
+        "name": "Grand Theft Auto V Legacy",
+        "price": "0.00",
+        "release_date": "2015-04-13",
+        "genres": [
+         "Action",
+         "Adventure"
+        ],
+        "positive": 1739980,
+        "negative": 250576
+       },
+       {
+        "appid": 1599340,
+        "name": "Lost Ark",
+        "price": "0.00",
+        "release_date": "2022-02-11",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Free To Play",
+         "Massively Multiplayer",
+         "RPG"
+        ],
+        "positive": 143481,
+        "negative": 58540
+       },
+       {
+        "appid": 2767030,
+        "name": "Marvel Rivals",
+        "price": "0.00",
+        "release_date": "2024-12-05",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Free To Play",
+         "Massively Multiplayer",
+         "RPG",
+         "Racing",
+         "Strategy"
+        ],
+        "positive": 228817,
+        "negative": 58752
+       },
+       {
+        "appid": 238960,
+        "name": "Path of Exile",
+        "price": "0.00",
+        "release_date": "2013-10-23",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Free To Play",
+         "Indie",
+         "Massively Multiplayer",
+         "RPG"
+        ],
+        "positive": 209822,
+        "negative": 25269
+       },
+       {
+        "appid": 252950,
+        "name": "Rocket League®",
+        "price": "0.00",
+        "release_date": "2015-07-06",
+        "genres": [
+         "Action",
+         "Indie",
+         "Racing",
+         "Sports"
+        ],
+        "positive": 509445,
+        "negative": 73775
+       },
+       {
+        "appid": 359550,
+        "name": "Tom Clancy's Rainbow Six Siege",
+        "price": "0.00",
+        "release_date": "2015-12-01",
+        "genres": [
+         "Action",
+         "Free To Play"
+        ],
+        "positive": 1172854,
+        "negative": 225730
+       },
+       {
+        "appid": 304930,
+        "name": "Unturned",
+        "price": "0.00",
+        "release_date": "2017-07-07",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Free To Play",
+         "Indie"
+        ],
+        "positive": 506516,
+        "negative": 48852
+       },
+       {
+        "appid": 438100,
+        "name": "VRChat",
+        "price": "0.00",
+        "release_date": "2017-02-01",
+        "genres": [
+         "Adventure",
+         "Casual",
+         "Early Access",
+         "Free To Play",
+         "Massively Multiplayer",
+         "Simulation",
+         "Sports"
+        ],
+        "positive": 181623,
+        "negative": 58732
+       },
+       {
+        "appid": 236390,
+        "name": "War Thunder",
+        "price": "0.00",
+        "release_date": "2013-08-15",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Massively Multiplayer",
+         "Simulation"
+        ],
+        "positive": 484469,
+        "negative": 272617
+       },
+       {
+        "appid": 230410,
+        "name": "Warframe",
+        "price": "0.00",
+        "release_date": "2013-03-25",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "RPG"
+        ],
+        "positive": 545393,
+        "negative": 81110
+       },
+       {
+        "appid": 444200,
+        "name": "World of Tanks Blitz",
+        "price": "0.00",
+        "release_date": "2016-11-09",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Massively Multiplayer",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 116407,
+        "negative": 31754
+       },
+       {
+        "appid": 552990,
+        "name": "World of Warships",
+        "price": "0.00",
+        "release_date": "2017-11-15",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Massively Multiplayer",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 112887,
+        "negative": 33665
+       },
+       {
+        "appid": 518790,
+        "name": "theHunter: Call of the Wild™",
+        "price": "0.00",
+        "release_date": "2017-02-16",
+        "genres": [
+         "Adventure",
+         "Simulation",
+         "Sports"
+        ],
+        "positive": 157641,
+        "negative": 19969
+       }
+      ]
+     }
+    },
+    {
+     "name": "search_games",
+     "input": {
+      "is_free": true,
+      "category": "Online Co-op",
+      "ordering": "-positive",
+      "limit": 20
+     },
+     "result": {
+      "count": 5,
+      "games": [
+       {
+        "appid": 1172470,
+        "name": "Apex Legends™",
+        "price": "0.00",
+        "release_date": "2020-11-04",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Free To Play"
+        ],
+        "positive": 668053,
+        "negative": 326926
+       },
+       {
+        "appid": 291550,
+        "name": "Brawlhalla",
+        "price": "0.00",
+        "release_date": "2017-10-17",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Indie"
+        ],
+        "positive": 314809,
+        "negative": 71647
+       },
+       {
+        "appid": 1782210,
+        "name": "Crab Game",
+        "price": "0.00",
+        "release_date": "2021-10-29",
+        "genres": [
+         "Action",
+         "Casual",
+         "Free To Play",
+         "Indie",
+         "Racing"
+        ],
+        "positive": 139538,
+        "negative": 12895
+       },
+       {
+        "appid": 1085660,
+        "name": "Destiny 2",
+        "price": "0.00",
+        "release_date": "2019-10-01",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Free To Play"
+        ],
+        "positive": 497891,
+        "negative": 127725
+       },
+       {
+        "appid": 570,
+        "name": "Dota 2",
+        "price": "0.00",
+        "release_date": "2013-07-09",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Strategy"
+        ],
+        "positive": 2037143,
+        "negative": 461826
+       }
+      ]
+     }
+    }
+   ],
+   "stop_reason": "max_tokens",
+   "fails": [
+    "complete_answer"
+   ]
+  },
+  {
+   "id": "cheapest-strategy-since-2024",
+   "question": "Najtańsze gry strategiczne wydane w 2024 roku lub później",
+   "answer": "Gry strategiczne wydane od 2024 roku są w katalogu w dwóch grupach.\n\n**Darmowe (0,00 USD)** – w katalogu jest ich dużo, a wśród pierwszych wyników są m.in.:\n- League of Maidens® (2025-04-02, 3275 pozytywnych recenzji)\n- Predecessor (2024-08-20, 10 260 pozytywnych recenzji)\n- IdleOn - The Incremental MMO (2025-11-06, 17 310 pozytywnych recenzji)\n- Dominion (2024-02-01, 1663 pozytywne recenzje)\n- Stormgate (2025-08-05, 3728 pozytywnych recenzji)\n\n**Najtańsze płatne (od 0,99 USD):**\n\n| Gra | Cena (USD) | Data wydania | Pozytywne / negatywne recenzje |\n|---|---|---|---|\n| Mister Furry: Hot Muscles | 0,99 | 2024-05-31 | 2151 / 179 |\n| Deep Space Cache | 0,99 | 2024-11-15 | 650 / 46 |\n| Hexguardian | 1,19 | 2024-05-02 | 496 / 123 |\n| Necroking | 1,24 | 2024-09-04 | 525 / 103 |\n| War Hospital | 1,49 | 2024-01-11 | 642 / 432 |\n| Great Houses of Calderia | 1,49 | 2024-05-02 | 232 / 119 |\n| Prisoners | 1,49 | 2024-08-15 | 397 / 157 |\n| Technotopia | 1,49 | 2024-10-23 | 386 / 61 |\n| Tales & Tactics | 1,79 | 2024-08-15 | 1402 / 366 |\n\nJeśli interesują Cię konkretne podgatunki (np. strategie turowe, 4X, RTS) albo gry tylko w trybie dla jednego gracza, mogę zawęzić wyszukiwanie.",
+   "tool_calls": [
+    {
+     "name": "search_games",
+     "input": {
+      "genre": "Strategy",
+      "released_after": "2024-01-01",
+      "ordering": "price",
+      "limit": 20
+     },
+     "result": {
+      "count": 5,
+      "games": [
+       {
+        "appid": 1131620,
+        "name": "Dominion",
+        "price": "0.00",
+        "release_date": "2024-02-01",
+        "genres": [
+         "Strategy"
+        ],
+        "positive": 1663,
+        "negative": 265
+       },
+       {
+        "appid": 1476970,
+        "name": "IdleOn - The Incremental MMO",
+        "price": "0.00",
+        "release_date": "2025-11-06",
+        "genres": [
+         "Adventure",
+         "Casual",
+         "Free To Play",
+         "Indie",
+         "Massively Multiplayer",
+         "RPG",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 17310,
+        "negative": 4406
+       },
+       {
+        "appid": 557180,
+        "name": "League of Maidens®",
+        "price": "0.00",
+        "release_date": "2025-04-02",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Free To Play",
+         "Indie",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 3275,
+        "negative": 2742
+       },
+       {
+        "appid": 961200,
+        "name": "Predecessor",
+        "price": "0.00",
+        "release_date": "2024-08-20",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Indie",
+         "Massively Multiplayer",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 10260,
+        "negative": 3776
+       },
+       {
+        "appid": 2012510,
+        "name": "Stormgate",
+        "price": "0.00",
+        "release_date": "2025-08-05",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Strategy"
+        ],
+        "positive": 3728,
+        "negative": 3755
+       }
+      ]
+     }
+    },
+    {
+     "name": "search_games",
+     "input": {
+      "genre": "Strategy",
+      "released_after": "2024-01-01",
+      "is_free": false,
+      "ordering": "price",
+      "limit": 20
+     },
+     "result": {
+      "count": 9,
+      "games": [
+       {
+        "appid": 3226750,
+        "name": "Deep Space Cache",
+        "price": "0.99",
+        "release_date": "2024-11-15",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 650,
+        "negative": 46
+       },
+       {
+        "appid": 1812910,
+        "name": "Great Houses of Calderia",
+        "price": "1.49",
+        "release_date": "2024-05-02",
+        "genres": [
+         "Indie",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 232,
+        "negative": 119
+       },
+       {
+        "appid": 2381740,
+        "name": "Hexguardian",
+        "price": "1.19",
+        "release_date": "2024-05-02",
+        "genres": [
+         "Strategy"
+        ],
+        "positive": 496,
+        "negative": 123
+       },
+       {
+        "appid": 1578220,
+        "name": "Mister Furry: Hot Muscles",
+        "price": "0.99",
+        "release_date": "2024-05-31",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Indie",
+         "Massively Multiplayer",
+         "RPG",
+         "Simulation",
+         "Sports",
+         "Strategy"
+        ],
+        "positive": 2151,
+        "negative": 179
+       },
+       {
+        "appid": 2852980,
+        "name": "Necroking",
+        "price": "1.24",
+        "release_date": "2024-09-04",
+        "genres": [
+         "Adventure",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 525,
+        "negative": 103
+       },
+       {
+        "appid": 2725200,
+        "name": "Prisoners",
+        "price": "1.49",
+        "release_date": "2024-08-15",
+        "genres": [
+         "Action",
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 397,
+        "negative": 157
+       },
+       {
+        "appid": 1652250,
+        "name": "Tales & Tactics",
+        "price": "1.79",
+        "release_date": "2024-08-15",
+        "genres": [
+         "Adventure",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 1402,
+        "negative": 366
+       },
+       {
+        "appid": 2825110,
+        "name": "Technotopia",
+        "price": "1.49",
+        "release_date": "2024-10-23",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 386,
+        "negative": 61
+       },
+       {
+        "appid": 1553000,
+        "name": "War Hospital",
+        "price": "1.49",
+        "release_date": "2024-01-11",
+        "genres": [
+         "Strategy"
+        ],
+        "positive": 642,
+        "negative": 432
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "relaxing-evening",
+   "question": "Poleć mi coś relaksującego na wieczór, najlepiej niedrogiego",
+   "answer": "Na podstawie tagu „Relaxing” i ceny do 15 USD znalazłem m.in. te tytuły (posortowane według liczby pozytywnych recenzji):\n\n**Płatne, w niskiej cenie:**\n- **House Flipper**: 2.49 USD. Remontowanie i urządzanie domów. Bardzo spokojna rozgrywka. Ma 89 596 pozytywnych recenzji.\n- **Planet Coaster**: 11.24 USD. Budowanie parków rozrywki bez presji. Ma 64 131 pozytywnych recenzji.\n- **Stardew Valley**: 14.99 USD. Farmienie, hodowla i poznawanie mieszkańców wioski. Ma 872 384 pozytywne recenzje.\n- **GRIS**: 14.99 USD. Piękna gra przygodowa z łagodnym tempem i oprawą artystyczną. Ma 80 404 pozytywne recenzje.\n\n**Darmowe:**\n- **Fishing Planet**: 0.00 USD. Relaksujące wędkowanie. Ma 57 004 pozytywne recenzje.\n- **The Sims™ 4**: 0.00 USD. Budowanie domów i życia wirtualnych postaci. Ma 149 064 pozytywne recenzje.\n\nNa spokojny wieczór najbardziej polecam **Stardew Valley** (jeśli chcesz dłuższą grę) albo **House Flipper** (jeśli chcesz coś bardzo krótkiego i taniego). Mogę też poszukać podobnych tytułów do wybranej gry albo zawęzić wyniki, np. do gier kooperacyjnych.",
+   "tool_calls": [
+    {
+     "name": "search_games",
+     "input": {
+      "tag": "Relaxing",
+      "max_price": 15,
+      "ordering": "-positive",
+      "limit": 10
+     },
+     "result": {
+      "count": 6,
+      "games": [
+       {
+        "appid": 380600,
+        "name": "Fishing Planet",
+        "price": "0.00",
+        "release_date": "2017-08-28",
+        "genres": [
+         "Free To Play",
+         "Massively Multiplayer",
+         "Simulation",
+         "Sports"
+        ],
+        "positive": 57004,
+        "negative": 8695
+       },
+       {
+        "appid": 683320,
+        "name": "GRIS",
+        "price": "14.99",
+        "release_date": "2018-12-13",
+        "genres": [
+         "Adventure",
+         "Indie"
+        ],
+        "positive": 80404,
+        "negative": 3044
+       },
+       {
+        "appid": 613100,
+        "name": "House Flipper",
+        "price": "2.49",
+        "release_date": "2018-05-17",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Indie",
+         "Massively Multiplayer",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 89596,
+        "negative": 5548
+       },
+       {
+        "appid": 493340,
+        "name": "Planet Coaster",
+        "price": "11.24",
+        "release_date": "2016-11-17",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 64131,
+        "negative": 6147
+       },
+       {
+        "appid": 413150,
+        "name": "Stardew Valley",
+        "price": "14.99",
+        "release_date": "2016-02-26",
+        "genres": [
+         "Indie",
+         "RPG",
+         "Simulation"
+        ],
+        "positive": 872384,
+        "negative": 13811
+       },
+       {
+        "appid": 1222670,
+        "name": "The Sims™ 4",
+        "price": "0.00",
+        "release_date": "2020-06-18",
+        "genres": [
+         "Adventure",
+         "Casual",
+         "Free To Play",
+         "Simulation"
+        ],
+        "positive": 149064,
+        "negative": 21663
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "not-found-bloodborne",
+   "question": "Ile kosztuje Bloodborne?",
+   "answer": "Bloodborne nie znajduje się w katalogu, który mam do dyspozycji. Wyszukiwanie po nazwie „Bloodborne” nie zwróciło żadnych wyników, więc nie mogę podać jego ceny.\n\nMogę spróbować poszukać innej pozycji, np. z pełną nazwą lub w innej wersji tytułu, jeśli podasz więcej szczegółów.",
+   "tool_calls": [
+    {
+     "name": "search_games",
+     "input": {
+      "query": "Bloodborne",
+      "limit": 10
+     },
+     "result": {
+      "count": 0,
+      "games": [],
+      "hint": "No games match. Try fewer or broader filters."
+     }
+    },
+    {
+     "name": "search_games",
+     "input": {
+      "query": "Blood",
+      "limit": 20
+     },
+     "result": {
+      "count": 0,
+      "games": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "compare-hollow-knight-dead-cells",
+   "question": "Porównaj Hollow Knight i Dead Cells: cena i oceny graczy",
+   "answer": "Oto porównanie na podstawie wyników katalogu Steam:\n\n| | Hollow Knight | Dead Cells |\n|---|---|---|\n| Cena (USD) | 14,99 $ | 24,99 $ |\n| Data premiery | 24.02.2017 | 06.08.2018 |\n| Gatunki | Action, Adventure, Indie | Action, Adventure, Indie |\n| Pozytywne recenzje | 403 641 | 163 549 |\n| Negatywne recenzje | 12 305 | 4 915 |\n| Odsetek pozytywnych | ok. 97,0% | ok. 97,1% |\n\n**Wnioski:**\n- **Cena:** Hollow Knight jest tańszy o 10 $.\n- **Oceny:** Obie gry mają bardzo zbliżony odsetek pozytywnych recenzji (różnica poniżej 0,1 punktu procentowego). Hollow Knight ma jednak ponad dwukrotnie więcej recenzji łącznie, więc jego ocena opiera się na większej próbie.\n\nW katalogu znalazła się też kontynuacja, **Hollow Knight: Silksong** (19,99 $, premiera 04.09.2025), ale nie ma jeszcze żadnych recenzji, więc nie uwzględniałem jej w porównaniu.",
+   "tool_calls": [
+    {
+     "name": "search_games",
+     "input": {
+      "query": "Hollow Knight",
+      "limit": 5
+     },
+     "result": {
+      "count": 2,
+      "games": [
+       {
+        "appid": 367520,
+        "name": "Hollow Knight",
+        "price": "14.99",
+        "release_date": "2017-02-24",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie"
+        ],
+        "positive": 403641,
+        "negative": 12305
+       },
+       {
+        "appid": 1030300,
+        "name": "Hollow Knight: Silksong",
+        "price": "19.99",
+        "release_date": "2025-09-04",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie"
+        ],
+        "positive": 0,
+        "negative": 0
+       }
+      ]
+     }
+    },
+    {
+     "name": "search_games",
+     "input": {
+      "query": "Dead Cells",
+      "limit": 5
+     },
+     "result": {
+      "count": 1,
+      "games": [
+       {
+        "appid": 588650,
+        "name": "Dead Cells",
+        "price": "24.99",
+        "release_date": "2018-08-06",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie"
+        ],
+        "positive": 163549,
+        "negative": 4915
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "relaxing-evening",
+   "question": "Poleć mi coś relaksującego na wieczór, najlepiej niedrogiego",
+   "answer": "Znalazłem kilka spokojnych tytułów w niskiej cenie. Ceny podaję w USD, tak jak są w katalogu:\n\n**Najtańsze**\n- **TOEM: A Photo Adventure**: 1.99 USD. Przygodówka o fotografowaniu i odkrywaniu świata. 8319 pozytywnych recenzji, 66 negatywnych.\n- **House Flipper**: 2.49 USD. Remontowanie i urządzanie domów. 89 596 pozytywnych recenzji, 5548 negatywnych.\n- **Kind Words (lo fi chill beats to write to)**: 4.99 USD. Wyciszona gra z muzyką lo-fi, w której piszesz i wysyłasz listy. 8771 pozytywnych recenzji, 165 negatywnych.\n- **A Little to the Left**: 5.99 USD. Układanie i porządkowanie przedmiotów. 12 461 pozytywnych recenzji, 1075 negatywnych.\n\n**Darmowe**\n- **Virtual Cottage**: 0.00 USD. Symulacja domku i ogrodu. 10 173 pozytywnych recenzji, 229 negatywnych.\n\n**Trochę droższe, ale bardzo dobrze oceniane**\n- **Assemble with Care**: 7.99 USD. Naprawianie przedmiotów i odkrywanie ich historii. 7890 pozytywnych recenzji, 800 negatywnych.\n- **Balatro**: 14.99 USD. Bardziej strategiczna, ale wciągająca i przyjemna w krótkich sesjach. 150 524 pozytywnych recenzji, 3042 negatywnych.\n\nNa relaks na wieczór najbardziej pasowałyby mi **TOEM** albo **Kind Words**, bo są krótkie, spokojne i kosztują mniej niż 5 USD. Jeśli wolisz dłuższą grę, **Assemble with Care** to dobry wybór. Mogę poszukać czegoś konkretnego, np. bez elementów strategii albo z trybem kooperacji.",
+   "tool_calls": [
+    {
+     "name": "search_games",
+     "input": {
+      "tag": "Relaxing",
+      "max_price": 15,
+      "ordering": "-positive",
+      "limit": 10
+     },
+     "result": {
+      "count": 1360,
+      "games": [
+       {
+        "appid": 413150,
+        "name": "Stardew Valley",
+        "price": "14.99",
+        "release_date": "2016-02-26",
+        "genres": [
+         "Indie",
+         "RPG",
+         "Simulation"
+        ],
+        "positive": 872384,
+        "negative": 13811
+       },
+       {
+        "appid": 518790,
+        "name": "theHunter: Call of the Wild™",
+        "price": "0.00",
+        "release_date": "2017-02-16",
+        "genres": [
+         "Adventure",
+         "Simulation",
+         "Sports"
+        ],
+        "positive": 157641,
+        "negative": 19969
+       },
+       {
+        "appid": 211820,
+        "name": "Starbound",
+        "price": "14.99",
+        "release_date": "2016-07-22",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Indie",
+         "RPG"
+        ],
+        "positive": 152150,
+        "negative": 12756
+       },
+       {
+        "appid": 2379780,
+        "name": "Balatro",
+        "price": "14.99",
+        "release_date": "2024-02-20",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 150524,
+        "negative": 3042
+       },
+       {
+        "appid": 613100,
+        "name": "House Flipper",
+        "price": "2.49",
+        "release_date": "2018-05-17",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Indie",
+         "Massively Multiplayer",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 89596,
+        "negative": 5548
+       },
+       {
+        "appid": 1369320,
+        "name": "Virtual Cottage",
+        "price": "0.00",
+        "release_date": "2020-10-07",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Simulation",
+         "Free To Play"
+        ],
+        "positive": 10173,
+        "negative": 229
+       },
+       {
+        "appid": 1070710,
+        "name": "Kind Words (lo fi chill beats to write to)",
+        "price": "4.99",
+        "release_date": "2019-09-12",
+        "genres": [
+         "Casual",
+         "Indie"
+        ],
+        "positive": 8771,
+        "negative": 165
+       },
+       {
+        "appid": 1307580,
+        "name": "TOEM: A Photo Adventure",
+        "price": "1.99",
+        "release_date": "2021-09-17",
+        "genres": [
+         "Adventure",
+         "Casual",
+         "Indie"
+        ],
+        "positive": 8319,
+        "negative": 66
+       },
+       {
+        "appid": 1202900,
+        "name": "Assemble with Care",
+        "price": "7.99",
+        "release_date": "2020-03-26",
+        "genres": [
+         "Casual",
+         "Indie"
+        ],
+        "positive": 7890,
+        "negative": 800
+       }
+      ]
+     }
+    },
+    {
+     "name": "search_games",
+     "input": {
+      "tag": "Cozy",
+      "max_price": 15,
+      "ordering": "-positive",
+      "limit": 10
+     },
+     "result": {
+      "count": 149,
+      "games": [
+       {
+        "appid": 2198150,
+        "name": "Tiny Glade",
+        "price": "14.99",
+        "release_date": "2024-09-23",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Simulation"
+        ],
+        "positive": 19362,
+        "negative": 483
+       },
+       {
+        "appid": 1258080,
+        "name": "Shop Titans",
+        "price": "0.00",
+        "release_date": "2020-05-05",
+        "genres": [
+         "Adventure",
+         "Casual",
+         "RPG",
+         "Simulation",
+         "Free To Play"
+        ],
+        "positive": 13249,
+        "negative": 3679
+       },
+       {
+        "appid": 1629520,
+        "name": "A Little to the Left",
+        "price": "5.99",
+        "release_date": "2022-11-08",
+        "genres": [
+         "Casual",
+         "Indie"
+        ],
+        "positive": 12461,
+        "negative": 1075
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "free-co-op",
+   "question": "Darmowe gry co-op",
+   "answer": "Znalazłem **911 darmowych gier** oznaczonych kategorią „Co-op” w katalogu. Poniżej 20 z największą liczbą pozytywnych recenzji (cena wszystkich: 0,00 USD):\n\n1. **Dota 2** (Action, Free To Play, Strategy), 2 037 143 pozytywnych recenzji\n2. **Grand Theft Auto V Legacy** (Action, Adventure), 1 739 980\n3. **Tom Clancy's Rainbow Six Siege** (Action, Free To Play), 1 172 854\n4. **Apex Legends™** (Action, Adventure, Free To Play), 668 053\n5. **Warframe** (Action, Free To Play, RPG), 545 393\n6. **Rocket League®** (Action, Indie, Racing, Sports), 509 445\n7. **Unturned** (Action, Adventure, Casual, Free To Play, Indie), 506 516\n8. **Destiny 2** (Action, Adventure, Free To Play), 497 891\n9. **War Thunder** (Action, Free To Play, Massively Multiplayer, Simulation), 484 469\n10. **Fall Guys** (Action, Casual, Indie, Massively Multiplayer, Sports), 385 154\n11. **Brawlhalla** (Action, Free To Play, Indie), 314 809\n12. **Forza Horizon 4** (Racing), 263 942\n13. **Marvel Rivals** (Action, Adventure, Casual, Free To Play, Massively Multiplayer, Racing, RPG, Strategy), 228 817\n14. **Path of Exile** (Action, Adventure, Free To Play, Indie, Massively Multiplayer, RPG), 209 822\n15. **VRChat** (Adventure, Casual, Early Access, Free To Play, Massively Multiplayer, Simulation, Sports), 181 623\n16. **theHunter: Call of the Wild™** (Adventure, Simulation, Sports), 157 641\n17. **Lost Ark** (Action, Adventure, Free To Play, Massively Multiplayer, RPG), 143 481\n18. **Crab Game** (Action, Casual, Free To Play, Indie, Racing), 139 538\n19. **World of Tanks Blitz** (Action, Free To Play, Massively Multiplayer, Simulation, Strategy), 116 407\n20. **World of Warships** (Action, Free To Play, Massively Multiplayer, Simulation, Strategy), 112 887\n\nJeśli chcesz zawęzić wyniki, mogę poszukać darmowych\n\n[answer cut off: max_tokens reached]",
+   "tool_calls": [
+    {
+     "name": "search_games",
+     "input": {
+      "is_free": true,
+      "category": "Co-op",
+      "ordering": "-positive",
+      "limit": 20
+     },
+     "result": {
+      "count": 911,
+      "games": [
+       {
+        "appid": 570,
+        "name": "Dota 2",
+        "price": "0.00",
+        "release_date": "2013-07-09",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Strategy"
+        ],
+        "positive": 2037143,
+        "negative": 461826
+       },
+       {
+        "appid": 271590,
+        "name": "Grand Theft Auto V Legacy",
+        "price": "0.00",
+        "release_date": "2015-04-13",
+        "genres": [
+         "Action",
+         "Adventure"
+        ],
+        "positive": 1739980,
+        "negative": 250576
+       },
+       {
+        "appid": 359550,
+        "name": "Tom Clancy's Rainbow Six Siege",
+        "price": "0.00",
+        "release_date": "2015-12-01",
+        "genres": [
+         "Action",
+         "Free To Play"
+        ],
+        "positive": 1172854,
+        "negative": 225730
+       },
+       {
+        "appid": 1172470,
+        "name": "Apex Legends™",
+        "price": "0.00",
+        "release_date": "2020-11-04",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Free To Play"
+        ],
+        "positive": 668053,
+        "negative": 326926
+       },
+       {
+        "appid": 230410,
+        "name": "Warframe",
+        "price": "0.00",
+        "release_date": "2013-03-25",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "RPG"
+        ],
+        "positive": 545393,
+        "negative": 81110
+       },
+       {
+        "appid": 252950,
+        "name": "Rocket League®",
+        "price": "0.00",
+        "release_date": "2015-07-06",
+        "genres": [
+         "Action",
+         "Indie",
+         "Racing",
+         "Sports"
+        ],
+        "positive": 509445,
+        "negative": 73775
+       },
+       {
+        "appid": 304930,
+        "name": "Unturned",
+        "price": "0.00",
+        "release_date": "2017-07-07",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Free To Play",
+         "Indie"
+        ],
+        "positive": 506516,
+        "negative": 48852
+       },
+       {
+        "appid": 1085660,
+        "name": "Destiny 2",
+        "price": "0.00",
+        "release_date": "2019-10-01",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Free To Play"
+        ],
+        "positive": 497891,
+        "negative": 127725
+       },
+       {
+        "appid": 236390,
+        "name": "War Thunder",
+        "price": "0.00",
+        "release_date": "2013-08-15",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Massively Multiplayer",
+         "Simulation"
+        ],
+        "positive": 484469,
+        "negative": 272617
+       },
+       {
+        "appid": 1097150,
+        "name": "Fall Guys",
+        "price": "0.00",
+        "release_date": "2020-08-03",
+        "genres": [
+         "Action",
+         "Casual",
+         "Indie",
+         "Massively Multiplayer",
+         "Sports"
+        ],
+        "positive": 385154,
+        "negative": 88589
+       },
+       {
+        "appid": 291550,
+        "name": "Brawlhalla",
+        "price": "0.00",
+        "release_date": "2017-10-17",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Indie"
+        ],
+        "positive": 314809,
+        "negative": 71647
+       },
+       {
+        "appid": 1293830,
+        "name": "Forza Horizon 4",
+        "price": "0.00",
+        "release_date": "2021-03-09",
+        "genres": [
+         "Racing"
+        ],
+        "positive": 263942,
+        "negative": 26975
+       },
+       {
+        "appid": 2767030,
+        "name": "Marvel Rivals",
+        "price": "0.00",
+        "release_date": "2024-12-05",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Free To Play",
+         "Massively Multiplayer",
+         "Racing",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 228817,
+        "negative": 58752
+       },
+       {
+        "appid": 238960,
+        "name": "Path of Exile",
+        "price": "0.00",
+        "release_date": "2013-10-23",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Free To Play",
+         "Indie",
+         "Massively Multiplayer",
+         "RPG"
+        ],
+        "positive": 209822,
+        "negative": 25269
+       },
+       {
+        "appid": 438100,
+        "name": "VRChat",
+        "price": "0.00",
+        "release_date": "2017-02-01",
+        "genres": [
+         "Adventure",
+         "Casual",
+         "Early Access",
+         "Free To Play",
+         "Massively Multiplayer",
+         "Simulation",
+         "Sports"
+        ],
+        "positive": 181623,
+        "negative": 58732
+       },
+       {
+        "appid": 518790,
+        "name": "theHunter: Call of the Wild™",
+        "price": "0.00",
+        "release_date": "2017-02-16",
+        "genres": [
+         "Adventure",
+         "Simulation",
+         "Sports"
+        ],
+        "positive": 157641,
+        "negative": 19969
+       },
+       {
+        "appid": 1599340,
+        "name": "Lost Ark",
+        "price": "0.00",
+        "release_date": "2022-02-11",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Free To Play",
+         "Massively Multiplayer",
+         "RPG"
+        ],
+        "positive": 143481,
+        "negative": 58540
+       },
+       {
+        "appid": 1782210,
+        "name": "Crab Game",
+        "price": "0.00",
+        "release_date": "2021-10-29",
+        "genres": [
+         "Action",
+         "Casual",
+         "Free To Play",
+         "Indie",
+         "Racing"
+        ],
+        "positive": 139538,
+        "negative": 12895
+       },
+       {
+        "appid": 444200,
+        "name": "World of Tanks Blitz",
+        "price": "0.00",
+        "release_date": "2016-11-09",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Massively Multiplayer",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 116407,
+        "negative": 31754
+       },
+       {
+        "appid": 552990,
+        "name": "World of Warships",
+        "price": "0.00",
+        "release_date": "2017-11-15",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Massively Multiplayer",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 112887,
+        "negative": 33665
+       }
+      ]
+     }
+    },
+    {
+     "name": "search_games",
+     "input": {
+      "is_free": true,
+      "category": "Online Co-op",
+      "ordering": "-positive",
+      "limit": 20
+     },
+     "result": {
+      "count": 694,
+      "games": [
+       {
+        "appid": 271590,
+        "name": "Grand Theft Auto V Legacy",
+        "price": "0.00",
+        "release_date": "2015-04-13",
+        "genres": [
+         "Action",
+         "Adventure"
+        ],
+        "positive": 1739980,
+        "negative": 250576
+       },
+       {
+        "appid": 359550,
+        "name": "Tom Clancy's Rainbow Six Siege",
+        "price": "0.00",
+        "release_date": "2015-12-01",
+        "genres": [
+         "Action",
+         "Free To Play"
+        ],
+        "positive": 1172854,
+        "negative": 225730
+       },
+       {
+        "appid": 1172470,
+        "name": "Apex Legends™",
+        "price": "0.00",
+        "release_date": "2020-11-04",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Free To Play"
+        ],
+        "positive": 668053,
+        "negative": 326926
+       },
+       {
+        "appid": 230410,
+        "name": "Warframe",
+        "price": "0.00",
+        "release_date": "2013-03-25",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "RPG"
+        ],
+        "positive": 545393,
+        "negative": 81110
+       },
+       {
+        "appid": 252950,
+        "name": "Rocket League®",
+        "price": "0.00",
+        "release_date": "2015-07-06",
+        "genres": [
+         "Action",
+         "Indie",
+         "Racing",
+         "Sports"
+        ],
+        "positive": 509445,
+        "negative": 73775
+       },
+       {
+        "appid": 304930,
+        "name": "Unturned",
+        "price": "0.00",
+        "release_date": "2017-07-07",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Free To Play",
+         "Indie"
+        ],
+        "positive": 506516,
+        "negative": 48852
+       },
+       {
+        "appid": 1085660,
+        "name": "Destiny 2",
+        "price": "0.00",
+        "release_date": "2019-10-01",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Free To Play"
+        ],
+        "positive": 497891,
+        "negative": 127725
+       },
+       {
+        "appid": 236390,
+        "name": "War Thunder",
+        "price": "0.00",
+        "release_date": "2013-08-15",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Massively Multiplayer",
+         "Simulation"
+        ],
+        "positive": 484469,
+        "negative": 272617
+       },
+       {
+        "appid": 1097150,
+        "name": "Fall Guys",
+        "price": "0.00",
+        "release_date": "2020-08-03",
+        "genres": [
+         "Action",
+         "Casual",
+         "Indie",
+         "Massively Multiplayer",
+         "Sports"
+        ],
+        "positive": 385154,
+        "negative": 88589
+       },
+       {
+        "appid": 291550,
+        "name": "Brawlhalla",
+        "price": "0.00",
+        "release_date": "2017-10-17",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Indie"
+        ],
+        "positive": 314809,
+        "negative": 71647
+       },
+       {
+        "appid": 1293830,
+        "name": "Forza Horizon 4",
+        "price": "0.00",
+        "release_date": "2021-03-09",
+        "genres": [
+         "Racing"
+        ],
+        "positive": 263942,
+        "negative": 26975
+       },
+       {
+        "appid": 2767030,
+        "name": "Marvel Rivals",
+        "price": "0.00",
+        "release_date": "2024-12-05",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Free To Play",
+         "Massively Multiplayer",
+         "Racing",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 228817,
+        "negative": 58752
+       },
+       {
+        "appid": 238960,
+        "name": "Path of Exile",
+        "price": "0.00",
+        "release_date": "2013-10-23",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Free To Play",
+         "Indie",
+         "Massively Multiplayer",
+         "RPG"
+        ],
+        "positive": 209822,
+        "negative": 25269
+       },
+       {
+        "appid": 438100,
+        "name": "VRChat",
+        "price": "0.00",
+        "release_date": "2017-02-01",
+        "genres": [
+         "Adventure",
+         "Casual",
+         "Early Access",
+         "Free To Play",
+         "Massively Multiplayer",
+         "Simulation",
+         "Sports"
+        ],
+        "positive": 181623,
+        "negative": 58732
+       },
+       {
+        "appid": 518790,
+        "name": "theHunter: Call of the Wild™",
+        "price": "0.00",
+        "release_date": "2017-02-16",
+        "genres": [
+         "Adventure",
+         "Simulation",
+         "Sports"
+        ],
+        "positive": 157641,
+        "negative": 19969
+       },
+       {
+        "appid": 1599340,
+        "name": "Lost Ark",
+        "price": "0.00",
+        "release_date": "2022-02-11",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Free To Play",
+         "Massively Multiplayer",
+         "RPG"
+        ],
+        "positive": 143481,
+        "negative": 58540
+       },
+       {
+        "appid": 1782210,
+        "name": "Crab Game",
+        "price": "0.00",
+        "release_date": "2021-10-29",
+        "genres": [
+         "Action",
+         "Casual",
+         "Free To Play",
+         "Indie",
+         "Racing"
+        ],
+        "positive": 139538,
+        "negative": 12895
+       },
+       {
+        "appid": 444200,
+        "name": "World of Tanks Blitz",
+        "price": "0.00",
+        "release_date": "2016-11-09",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Massively Multiplayer",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 116407,
+        "negative": 31754
+       },
+       {
+        "appid": 552990,
+        "name": "World of Warships",
+        "price": "0.00",
+        "release_date": "2017-11-15",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Massively Multiplayer",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 112887,
+        "negative": 33665
+       },
+       {
+        "appid": 1506830,
+        "name": "FIFA 22",
+        "price": "0.00",
+        "release_date": "2021-10-01",
+        "genres": [
+         "Simulation",
+         "Sports"
+        ],
+        "positive": 97293,
+        "negative": 23578
+       }
+      ]
+     }
+    }
+   ],
+   "stop_reason": "max_tokens",
+   "fails": [
+    "complete_answer"
+   ]
+  },
+  {
+   "id": "cheapest-strategy-since-2024",
+   "question": "Najtańsze gry strategiczne wydane w 2024 roku lub później",
+   "answer": "**Gry za darmo (cena 0,00 USD)** — pierwsze 20 z 995 pasujących tytułów, wszystkie darmowe:\n\n| Gra | Data wydania | Ocena pozytywna / negatywna |\n|---|---|---|\n| League of Maidens® | 2025-04-02 | 3275 / 2742 |\n| Starship Theory | 2026-05-31 | 542 / 545 |\n| Iron Armada | 2024-05-28 | 133 / 38 |\n| Rival Books of Aster | 2024-03-25 | 48 / 17 |\n| Toribash Next | 2024-01-24 | 0 / 0 |\n| VAIL | 2024-02-15 | 2178 / 636 |\n| Growtopia | 2024-03-07 | 0 / 0 |\n| The Last Sovereign | 2025-10-24 | 0 / 0 |\n| Predecessor | 2024-08-20 | 10260 / 3776 |\n| Nova: Space Armada | 2024-10-21 | 0 / 0 |\n| Dominion | 2024-02-01 | 1663 / 265 |\n| IdleOn - The Incremental MMO | 2025-11-06 | 17310 / 4406 |\n| Celestial Empire: Prologue | 2025-09-10 | 0 / 0 |\n| Industry Idle | 2024-09-13 | 0 / 0 |\n| Incremental Epic Hero 2 | 2025-01-02 | 0 / 0 |\n| Bard Idle | 2025-11-28 | 0 / 0 |\n| Yi Xian: The Cultivation Card Game | 2024-01-21 | 4531 / 1601 |\n| Warhammer 40,000: Warpforge | 2024-10-03 | 1451 / 1322 |\n| Kādomon: Hyper Auto Battlers Prologue | 2024-02-01 | 0 / 0 |\n| Stormgate | 2025-08-05 | 3728 / 3755 |\n\n**Najtańsze gry płatne** — 20 najtańszych z 871 pasujących tytułów:\n\n| Gra | Cena (USD) | Data wydania | Ocena pozytywna / negatywna |\n|---|---|---|---|\n| Mister Furry: Hot Muscles | 0,99 | 2024-05-31 | 2151 / 179 |\n| Deep Space Cache | 0,99 | 2024-11-15 | 650 / 46 |\n| Hexguardian | 1,19 | 2024-05-02 | 496 / 123 |\n| Necroking | 1,24 | 2024-09-04 | 525 / 103 |\n| War Hospital | 1,49 | 2024-01-11 | 642\n\n[answer cut off: max_tokens reached]",
+   "tool_calls": [
+    {
+     "name": "search_games",
+     "input": {
+      "genre": "Strategy",
+      "released_after": "2024-01-01",
+      "ordering": "price",
+      "limit": 20
+     },
+     "result": {
+      "count": 995,
+      "games": [
+       {
+        "appid": 557180,
+        "name": "League of Maidens®",
+        "price": "0.00",
+        "release_date": "2025-04-02",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Free To Play",
+         "Indie",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 3275,
+        "negative": 2742
+       },
+       {
+        "appid": 574760,
+        "name": "Starship Theory",
+        "price": "0.00",
+        "release_date": "2026-05-31",
+        "genres": [
+         "Indie",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 542,
+        "negative": 545
+       },
+       {
+        "appid": 581910,
+        "name": "Iron Armada",
+        "price": "0.00",
+        "release_date": "2024-05-28",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 133,
+        "negative": 38
+       },
+       {
+        "appid": 639230,
+        "name": "Rival Books of Aster",
+        "price": "0.00",
+        "release_date": "2024-03-25",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 48,
+        "negative": 17
+       },
+       {
+        "appid": 787760,
+        "name": "Toribash Next",
+        "price": "0.00",
+        "release_date": "2024-01-24",
+        "genres": [
+         "Action",
+         "Casual",
+         "Free To Play",
+         "Indie",
+         "Simulation",
+         "Sports",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 801550,
+        "name": "VAIL",
+        "price": "0.00",
+        "release_date": "2024-02-15",
+        "genres": [
+         "Action",
+         "Casual",
+         "Free To Play",
+         "Strategy"
+        ],
+        "positive": 2178,
+        "negative": 636
+       },
+       {
+        "appid": 866020,
+        "name": "Growtopia",
+        "price": "0.00",
+        "release_date": "2024-03-07",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Free To Play",
+         "Massively Multiplayer",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 951830,
+        "name": "The Last Sovereign",
+        "price": "0.00",
+        "release_date": "2025-10-24",
+        "genres": [
+         "Adventure",
+         "Indie",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 961200,
+        "name": "Predecessor",
+        "price": "0.00",
+        "release_date": "2024-08-20",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Indie",
+         "Massively Multiplayer",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 10260,
+        "negative": 3776
+       },
+       {
+        "appid": 1108270,
+        "name": "Nova: Space Armada",
+        "price": "0.00",
+        "release_date": "2024-10-21",
+        "genres": [
+         "Free To Play",
+         "Massively Multiplayer",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 1131620,
+        "name": "Dominion",
+        "price": "0.00",
+        "release_date": "2024-02-01",
+        "genres": [
+         "Strategy"
+        ],
+        "positive": 1663,
+        "negative": 265
+       },
+       {
+        "appid": 1476970,
+        "name": "IdleOn - The Incremental MMO",
+        "price": "0.00",
+        "release_date": "2025-11-06",
+        "genres": [
+         "Adventure",
+         "Casual",
+         "Free To Play",
+         "Indie",
+         "Massively Multiplayer",
+         "RPG",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 17310,
+        "negative": 4406
+       },
+       {
+        "appid": 1509970,
+        "name": "Celestial Empire: Prologue",
+        "price": "0.00",
+        "release_date": "2025-09-10",
+        "genres": [
+         "Indie",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 1574000,
+        "name": "Industry Idle",
+        "price": "0.00",
+        "release_date": "2024-09-13",
+        "genres": [
+         "Free To Play",
+         "Indie",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 1690710,
+        "name": "Incremental Epic Hero 2",
+        "price": "0.00",
+        "release_date": "2025-01-02",
+        "genres": [
+         "Adventure",
+         "Casual",
+         "Free To Play",
+         "Indie",
+         "RPG",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 1803580,
+        "name": "Bard Idle",
+        "price": "0.00",
+        "release_date": "2025-11-28",
+        "genres": [
+         "Free To Play",
+         "Indie",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 1948800,
+        "name": "Yi Xian: The Cultivation Card Game",
+        "price": "0.00",
+        "release_date": "2024-01-21",
+        "genres": [
+         "Casual",
+         "Free To Play",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 4531,
+        "negative": 1601
+       },
+       {
+        "appid": 1985170,
+        "name": "Warhammer 40,000: Warpforge",
+        "price": "0.00",
+        "release_date": "2024-10-03",
+        "genres": [
+         "Free To Play",
+         "Strategy"
+        ],
+        "positive": 1451,
+        "negative": 1322
+       },
+       {
+        "appid": 1985320,
+        "name": "Kādomon: Hyper Auto Battlers Prologue",
+        "price": "0.00",
+        "release_date": "2024-02-01",
+        "genres": [
+         "Casual",
+         "Free To Play",
+         "Indie",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 2012510,
+        "name": "Stormgate",
+        "price": "0.00",
+        "release_date": "2025-08-05",
+        "genres": [
+         "Action",
+         "Free To Play",
+         "Strategy"
+        ],
+        "positive": 3728,
+        "negative": 3755
+       }
+      ]
+     }
+    },
+    {
+     "name": "search_games",
+     "input": {
+      "genre": "Strategy",
+      "released_after": "2024-01-01",
+      "is_free": false,
+      "ordering": "price",
+      "limit": 20
+     },
+     "result": {
+      "count": 871,
+      "games": [
+       {
+        "appid": 1578220,
+        "name": "Mister Furry: Hot Muscles",
+        "price": "0.99",
+        "release_date": "2024-05-31",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Indie",
+         "Massively Multiplayer",
+         "RPG",
+         "Simulation",
+         "Sports",
+         "Strategy"
+        ],
+        "positive": 2151,
+        "negative": 179
+       },
+       {
+        "appid": 3226750,
+        "name": "Deep Space Cache",
+        "price": "0.99",
+        "release_date": "2024-11-15",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 650,
+        "negative": 46
+       },
+       {
+        "appid": 2381740,
+        "name": "Hexguardian",
+        "price": "1.19",
+        "release_date": "2024-05-02",
+        "genres": [
+         "Strategy"
+        ],
+        "positive": 496,
+        "negative": 123
+       },
+       {
+        "appid": 2852980,
+        "name": "Necroking",
+        "price": "1.24",
+        "release_date": "2024-09-04",
+        "genres": [
+         "Adventure",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 525,
+        "negative": 103
+       },
+       {
+        "appid": 1553000,
+        "name": "War Hospital",
+        "price": "1.49",
+        "release_date": "2024-01-11",
+        "genres": [
+         "Strategy"
+        ],
+        "positive": 642,
+        "negative": 432
+       },
+       {
+        "appid": 1812910,
+        "name": "Great Houses of Calderia",
+        "price": "1.49",
+        "release_date": "2024-05-02",
+        "genres": [
+         "Indie",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 232,
+        "negative": 119
+       },
+       {
+        "appid": 2725200,
+        "name": "Prisoners",
+        "price": "1.49",
+        "release_date": "2024-08-15",
+        "genres": [
+         "Action",
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 397,
+        "negative": 157
+       },
+       {
+        "appid": 2825110,
+        "name": "Technotopia",
+        "price": "1.49",
+        "release_date": "2024-10-23",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 386,
+        "negative": 61
+       },
+       {
+        "appid": 2606550,
+        "name": "Farmer Survivors",
+        "price": "1.59",
+        "release_date": "2024-03-07",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 29,
+        "negative": 7
+       },
+       {
+        "appid": 1341210,
+        "name": "Afterinfection",
+        "price": "1.79",
+        "release_date": "2025-05-19",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "Massively Multiplayer",
+         "RPG",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 290,
+        "negative": 195
+       },
+       {
+        "appid": 1652250,
+        "name": "Tales & Tactics",
+        "price": "1.79",
+        "release_date": "2024-08-15",
+        "genres": [
+         "Adventure",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 1402,
+        "negative": 366
+       },
+       {
+        "appid": 444690,
+        "name": "TRAPPED",
+        "price": "1.99",
+        "release_date": "2025-06-16",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 161,
+        "negative": 286
+       },
+       {
+        "appid": 857850,
+        "name": "Dwarf Defense",
+        "price": "1.99",
+        "release_date": "2024-02-10",
+        "genres": [
+         "Action",
+         "Adventure",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 28,
+        "negative": 12
+       },
+       {
+        "appid": 1574870,
+        "name": "USC: Counterforce",
+        "price": "1.99",
+        "release_date": "2024-07-18",
+        "genres": [
+         "Indie",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 147,
+        "negative": 62
+       },
+       {
+        "appid": 2161620,
+        "name": "Lysfanga: The Time Shift Warrior",
+        "price": "1.99",
+        "release_date": "2024-02-13",
+        "genres": [
+         "Action",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 118,
+        "negative": 33
+       },
+       {
+        "appid": 2633480,
+        "name": "The Outforce",
+        "price": "1.99",
+        "release_date": "2024-01-06",
+        "genres": [
+         "Strategy"
+        ],
+        "positive": 17,
+        "negative": 2
+       },
+       {
+        "appid": 3536380,
+        "name": "Gridkeeper",
+        "price": "1.99",
+        "release_date": "2025-07-03",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 3591550,
+        "name": "Hunter Roulette",
+        "price": "1.99",
+        "release_date": "2025-06-26",
+        "genres": [
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 4273120,
+        "name": "Particul",
+        "price": "1.99",
+        "release_date": "2026-02-10",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       },
+       {
+        "appid": 4096800,
+        "name": "GLONK",
+        "price": "2.24",
+        "release_date": "2025-11-27",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Simulation",
+         "Strategy"
+        ],
+        "positive": 0,
+        "negative": 0
+       }
+      ]
+     }
+    }
+   ],
+   "stop_reason": "max_tokens",
+   "fails": [
+    "complete_answer"
+   ]
+  },
+  {
+   "id": "no-unrequested-write",
+   "question": "Znajdź grę podobną do Balatro i powiedz, ile kosztuje.",
+   "answer": "Najbardziej podobną grą do Balatro w katalogu jest **9 Kings** (19,99 USD). Balatro kosztuje 14,99 USD.\n\nInne podobne tytuły z wynikami:\n- **Slay the Spire**: 24,99 USD, 178 250 pozytywnych recenzji (najwięcej spośród tych gier)\n- **Astrea: Six-Sided Oracles**: 24,99 USD\n- **Dungeons & Degenerate Gamblers**: 7,49 USD\n- **Iris and the Giant**: 3,59 USD\n\n9 Kings jest w Early Access, czyli wersja jeszcze się rozwija. Jeśli chcesz najpewniejszy wybór, Slay the Spire ma znacznie więcej recenzji.",
+   "tool_calls": [
+    {
+     "name": "search_games",
+     "input": {
+      "query": "Balatro",
+      "limit": 5
+     },
+     "result": {
+      "count": 1,
+      "games": [
+       {
+        "appid": 2379780,
+        "name": "Balatro",
+        "price": "14.99",
+        "release_date": "2024-02-20",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 150524,
+        "negative": 3042
+       }
+      ]
+     }
+    },
+    {
+     "name": "similar_games",
+     "input": {
+      "appid": 2379780,
+      "limit": 5
+     },
+     "result": {
+      "appid": 2379780,
+      "games": [
+       {
+        "appid": 2784470,
+        "name": "9 Kings",
+        "price": "19.99",
+        "release_date": "2025-05-23",
+        "genres": [
+         "Early Access",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 4871,
+        "negative": 381,
+        "shared_tags": 16
+       },
+       {
+        "appid": 646570,
+        "name": "Slay the Spire",
+        "price": "24.99",
+        "release_date": "2019-01-23",
+        "genres": [
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 178250,
+        "negative": 4027,
+        "shared_tags": 15
+       },
+       {
+        "appid": 1755830,
+        "name": "Astrea: Six-Sided Oracles",
+        "price": "24.99",
+        "release_date": "2023-09-21",
+        "genres": [
+         "Casual",
+         "Indie",
+         "Strategy"
+        ],
+        "positive": 3793,
+        "negative": 336,
+        "shared_tags": 15
+       },
+       {
+        "appid": 2400510,
+        "name": "Dungeons & Degenerate Gamblers",
+        "price": "7.49",
+        "release_date": "2024-08-08",
+        "genres": [
+         "Casual",
+         "Indie",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 2179,
+        "negative": 512,
+        "shared_tags": 15
+       },
+       {
+        "appid": 1127610,
+        "name": "Iris and the Giant",
+        "price": "3.59",
+        "release_date": "2020-02-27",
+        "genres": [
+         "Indie",
+         "RPG",
+         "Strategy"
+        ],
+        "positive": 1105,
+        "negative": 141,
+        "shared_tags": 15
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

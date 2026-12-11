@@ -6,7 +6,7 @@ import anthropic
 
 from .audit import ToolLog
 from .client import CatalogClient
-from .loop import ToolCall, add_user_message, checkpoint, load_system_prompt, rollback, run_turn
+from .loop import DEFAULT_PROMPT, ToolCall, add_user_message, checkpoint, load_system_prompt, rollback, run_turn
 from .settings import load_env, tool_log_path
 from .tools import anthropic_tools, call_tool, describe_write
 
@@ -39,7 +39,7 @@ def main() -> None:
 
     anthropic_client = anthropic.Anthropic()
     catalog = CatalogClient.from_env()
-    system = load_system_prompt(os.environ.get("AGENT_PROMPT", "v2"))
+    system = load_system_prompt(os.environ.get("AGENT_PROMPT", DEFAULT_PROMPT))
     tools = anthropic_tools()
     tool_log = ToolLog(tool_log_path(), client="terminal")
 
