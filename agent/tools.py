@@ -452,4 +452,4 @@ def describe_write(name: str, tool_input: Any, client: CatalogClient) -> str:
         raise ValueError(f"No confirmation text for tool {name!r}.")
     appid = validate_input(TOOLS_BY_NAME[name]["input_schema"], tool_input)["appid"]
     game = client.get_game(appid)
-    return f"Agent chce dodać {quote_untrusted(game['name'])} ({appid}) do wishlisty."
+    return f"The agent wants to add {quote_untrusted(game['name'])} ({appid}) to your wishlist."

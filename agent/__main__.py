@@ -13,11 +13,11 @@ from .tools import anthropic_tools, call_tool, describe_write
 
 def ask_user(question: str) -> bool:
     try:
-        answer = input(f"{question} Zgoda? [t/N] ")
+        answer = input(f"{question} Allow? [y/N] ")
     except (EOFError, KeyboardInterrupt):
         print()
         return False
-    return answer.strip().lower() in {"t", "tak"}
+    return answer.strip().lower() in {"y", "yes"}
 
 
 def print_tool_call(call: ToolCall) -> None:
