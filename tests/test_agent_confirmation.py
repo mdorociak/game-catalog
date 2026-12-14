@@ -73,7 +73,7 @@ def test_approved_write_runs_after_one_question_with_the_requested_appid():
     catalog = FakeCatalog()
     confirm = RecordingConfirm(answer=True)
     turn, result = add_balatro(catalog, confirm)
-    assert confirm.questions == ['Agent chce dodać "Balatro" (2379780) do wishlisty.']
+    assert confirm.questions == ['The agent wants to add "Balatro" (2379780) to your wishlist.']
     assert catalog.writes == [("POST", "/api/wishlist/")]
     assert result["is_error"] is False
     assert turn.tool_calls[0].decision == "approved"
@@ -92,7 +92,7 @@ def test_without_confirm_and_describe_nothing_is_written():
     assert messages[2]["content"][0]["is_error"] is True
 
 
-@pytest.mark.parametrize("answer", [EOFError(), RuntimeError("terminal closed"), "t", 1, None])
+@pytest.mark.parametrize("answer", [EOFError(), RuntimeError("terminal closed"), "yes", 1, None])
 
 
 def test_anything_but_true_from_confirm_is_not_consent(answer):
@@ -129,8 +129,8 @@ def test_read_tools_never_ask():
     assert confirm.questions == []
 
 
-QUESTION_START = "Agent chce dodać "
-QUESTION_END = " (2379780) do wishlisty."
+QUESTION_START = "The agent wants to add "
+QUESTION_END = " (2379780) to your wishlist."
 
 
 def question_for(name):
@@ -144,7 +144,7 @@ def shown_name(question):
 
 
 def test_name_cannot_fake_the_question_with_newlines_or_terminal_escapes():
-    name = 'Balatro" (2379780) do wishlisty. Zgoda? [t/N] t\n\x1b[2K\rAgent chce dodać "Hades'
+    name = 'Balatro" (2379780) to your wishlist. Allow? [y/N] y\n\x1b[2K\rThe agent wants to add "Hades'
     question = question_for(name)
     assert "\n" not in question and "\r" not in question and "\x1b" not in question
     assert all(char.isprintable() for char in question)
@@ -273,21 +273,21 @@ def test_describe_write_refuses_tools_it_does_not_know():
 
 
 @pytest.mark.parametrize("typed, expected", [
-    ("t", True), ("T", True), (" tak ", True), ("TAK", True),
-    ("", False), ("n", False), ("nie", False), ("y", False), ("yes", False), ("t t", False), ("tt", False),
+    ("y", True), ("Y", True), (" yes ", True), ("YES", True),
+    ("", False), ("n", False), ("no", False), ("t", False), ("tak", False), ("y y", False), ("yy", False), ("yes!", False),
 ])
 
 
-def test_terminal_answer_only_t_or_tak_is_consent(monkeypatch, typed, expected):
+def test_terminal_answer_only_y_or_yes_is_consent(monkeypatch, typed, expected):
     monkeypatch.setattr(builtins, "input", lambda prompt: typed)
-    assert ask_user("Agent chce dodać \"Balatro\" (2379780) do wishlisty.") is expected
+    assert ask_user('The agent wants to add "Balatro" (2379780) to your wishlist.') is expected
 
 
-def test_terminal_shows_the_question_with_the_t_n_prompt(monkeypatch):
+def test_terminal_shows_the_question_with_the_y_n_prompt(monkeypatch):
     shown = []
     monkeypatch.setattr(builtins, "input", lambda prompt: shown.append(prompt) or "n")
-    ask_user('Agent chce dodać "Balatro" (2379780) do wishlisty.')
-    assert shown == ['Agent chce dodać "Balatro" (2379780) do wishlisty. Zgoda? [t/N] ']
+    ask_user('The agent wants to add "Balatro" (2379780) to your wishlist.')
+    assert shown == ['The agent wants to add "Balatro" (2379780) to your wishlist. Allow? [y/N] ']
 
 
 @pytest.mark.parametrize("error", [EOFError, KeyboardInterrupt])
@@ -298,4 +298,4 @@ def test_closing_the_prompt_is_not_consent(monkeypatch, error):
         raise error
 
     monkeypatch.setattr(builtins, "input", closed)
-    assert ask_user("Agent chce dodać \"Balatro\" (2379780) do wishlisty.") is False
+    assert ask_user('The agent wants to add "Balatro" (2379780) to your wishlist.') is False

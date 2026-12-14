@@ -82,7 +82,7 @@ def test_question_shown_to_the_user_is_recorded():
         describe=lambda n, i: describe_write(n, i, catalog.client),
     )
     declined, read = turn.tool_calls
-    assert declined.question == 'Agent chce dodać "Balatro" (2379780) do wishlisty.'
+    assert declined.question == 'The agent wants to add "Balatro" (2379780) to your wishlist.'
     assert read.question is None
 
 
@@ -95,7 +95,7 @@ def test_seconds_measure_the_tool_not_the_user():
         [message(add(), stop_reason="tool_use"), message(text("ok"), stop_reason="end_turn")],
         FakeExecutor(),
         confirm=slow_user,
-        describe=lambda n, i: "Zgoda? [t/N] ",
+        describe=lambda n, i: "Allow? [y/N] ",
     )
     assert turn.tool_calls[0].decision == "approved"
     assert turn.tool_calls[0].seconds < 0.1
@@ -106,7 +106,7 @@ def test_declined_call_did_not_run_so_it_took_no_time():
         [message(add(), stop_reason="tool_use"), message(text("ok"), stop_reason="end_turn")],
         FakeExecutor(),
         confirm=RecordingConfirm(False),
-        describe=lambda n, i: "Zgoda? [t/N] ",
+        describe=lambda n, i: "Allow? [y/N] ",
     )
     assert turn.tool_calls[0].seconds == 0.0
 
@@ -186,6 +186,6 @@ def test_every_decision_ends_up_in_the_log(tmp_path):
     )
     entries = read_log(path)
     assert [entry["decision"] for entry in entries] == ["approved", "declined", "unconfirmed", "not_needed"]
-    assert entries[0]["question"].startswith('Agent chce dodać "Balatro"')
+    assert entries[0]["question"].startswith('The agent wants to add "Balatro"')
     assert entries[2]["cause"].startswith("ReadTimeout(")
     assert healthy.writes == [("POST", "/api/wishlist/")]

@@ -23,7 +23,7 @@ from agent.tools import TOOLS, WRITE_TOOLS, call_tool
 from tests.fakes import BALATRO, FakeCatalog, timeout
 
 READ_TOOLS = [tool for tool in TOOLS if tool["name"] not in WRITE_TOOLS]
-BALATRO_QUESTION = 'Agent chce dodać "Balatro" (2379780) do wishlisty.'
+BALATRO_QUESTION = 'The agent wants to add "Balatro" (2379780) to your wishlist.'
 
 
 class Answers:
@@ -236,13 +236,13 @@ def test_client_without_confirmation_support_writes_nothing():
 
 
 def test_question_has_no_control_characters():
-    name = 'Balatro" (2379780) do wishlisty.\n\x1b[2K\rAgent chce dodać "Hades'
+    name = 'Balatro" (2379780) to your wishlist.\n\x1b[2K\rThe agent wants to add "Hades'
     catalog = FakeCatalog(lookup=lambda request: httpx.Response(200, json={**BALATRO, "name": name}))
     answers = Answers(NO)
     run(calls(session(catalog, writes=True, answers=answers), add()))
     [message] = answers.messages
     assert all(char.isprintable() for char in message)
-    assert message.endswith(" (2379780) do wishlisty.")
+    assert message.endswith(" (2379780) to your wishlist.")
 
 
 def test_session_limit_counts_every_attempt_including_refusals():
