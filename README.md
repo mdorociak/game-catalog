@@ -140,9 +140,9 @@ constraint (`GameTag.game`, `WishlistItem.user`) have no separate index.
 
 ## Tests and CI
 
-727 tests with pytest and pytest-django. 253 cover the API: the parsers, the
-import, every endpoint and filter, permissions, query counts and the admin. 474
-cover the agent: the tools, the loop, the confirmations, the MCP server and the
+Tests with pytest and pytest-django. Covering the API: the parsers, the
+import, every endpoint and filter, permissions, query counts and the admin. Agent 
+tests cover: the tools, the loop, the confirmations, the MCP server and the
 eval checks. The agent tests use a fake model and fake API responses, so they
 need no network and no API key.
 
@@ -234,12 +234,13 @@ The catalog has to be running with the data imported (see
 [Running it](#running-it)), and the agent needs two keys in `.env`:
 
 1. `ANTHROPIC_API_KEY`: an API key from the Anthropic Console.
-2. `GAME_CATALOG_TOKEN`: an API token for a user of the catalog, which the
-   wishlist belongs to:
+2. `GAME_CATALOG_TOKEN`: an API token for the agent's own user, which owns the
+   wishlist the agent manages. It is a normal user, not staff, with no
+   password, so only the token can act as it:
 
    ```bash
-   uv run python manage.py createsuperuser                 # if you have no user yet
-   uv run python manage.py drf_create_token <username>
+   uv run python manage.py shell -c "from django.contrib.auth import get_user_model; get_user_model().objects.create_user(username='agent')"
+   uv run python manage.py drf_create_token agent
    ```
 
    With Docker, run the same commands as `docker compose run --rm web python manage.py ...`.
@@ -304,6 +305,10 @@ hints for the client; the checks are in the server.
 confirmation itself before `add_to_wishlist` runs; the model cannot skip it.
 In the terminal only `y` or `yes` counts as consent; anything else, an empty
 line, Ctrl-D or Ctrl-C is a no. One answer may request one write.
+
+**Least privilege.** The agent's token belongs to its own non-staff user with no
+password. The agent has no tool for deleting; the API itself accepts `DELETE`,
+so that limit comes from the agent's code, not the token.
 
 **It fails closed.** The question names the game, so the agent first looks it
 up. If that lookup fails, or the confirmation itself raises an error, the user
