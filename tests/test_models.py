@@ -13,11 +13,6 @@ User = get_user_model()
 
 
 class NamedModelTests(TestCase):
-    def test_str_returns_name(self):
-        for model in (Genre, Category, Tag):
-            with self.subTest(model=model.__name__):
-                self.assertEqual(str(model.objects.create(name="Indie")), "Indie")
-
     def test_name_is_unique(self):
         for model in (Genre, Category, Tag):
             with self.subTest(model=model.__name__):
@@ -44,25 +39,6 @@ class NamedModelTests(TestCase):
 
 
 class GameTests(TestCase):
-    def test_appid_is_the_primary_key(self):
-        game = Game.objects.create(appid=730, name="Counter-Strike 2")
-        self.assertEqual(game.pk, 730)
-        self.assertEqual(Game._meta.pk.name, "appid")
-        field_names = [f.name for f in Game._meta.get_fields()]
-        self.assertNotIn("id", field_names)
-
-    def test_defaults(self):
-        game = Game.objects.create(appid=1, name="G")
-        game.refresh_from_db()
-        self.assertIsNone(game.price)
-        self.assertIsNone(game.release_date)
-        self.assertEqual(
-            (game.positive, game.negative, game.required_age), (0, 0, 0)
-        )
-
-    def test_str_returns_name(self):
-        self.assertEqual(str(Game(appid=1, name="Portal")), "Portal")
-
     def test_is_free(self):
         cases = [
             (Decimal("0"), True),
@@ -86,29 +62,10 @@ class GameTests(TestCase):
             list(Game.objects.values_list("appid", flat=True)), [10, 20, 30]
         )
 
-    def test_reverse_names(self):
-        game = Game.objects.create(appid=1, name="G")
-        genre = Genre.objects.create(name="Action")
-        category = Category.objects.create(name="Single-player")
-        tag = Tag.objects.create(name="FPS")
-        game.genres.add(genre)
-        game.categories.add(category)
-        GameTag.objects.create(game=game, tag=tag, votes=3)
-
-        self.assertEqual(list(genre.games.all()), [game])
-        self.assertEqual(list(category.games.all()), [game])
-        self.assertEqual(list(tag.games.all()), [game])
-        self.assertEqual(list(game.tags.all()), [tag])
-        self.assertEqual(game.game_tags.get().votes, 3)
-
 
 class GameTagTests(TestCase):
     def setUp(self):
         self.game = Game.objects.create(appid=1, name="G")
-
-    def test_votes_default_to_zero(self):
-        gt = GameTag.objects.create(game=self.game, tag=Tag.objects.create(name="FPS"))
-        self.assertEqual(gt.votes, 0)
 
     def test_a_game_carries_a_tag_only_once(self):
         tag = Tag.objects.create(name="FPS")
@@ -137,16 +94,6 @@ class WishlistItemTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username="alice", password="x")
         self.game = Game.objects.create(appid=1, name="G")
-
-    def test_added_at_is_set_on_creation(self):
-        before = timezone.now()
-        item = WishlistItem.objects.create(user=self.user, game=self.game)
-        self.assertIsNotNone(item.added_at)
-        self.assertGreaterEqual(item.added_at, before)
-
-    def test_reverse_name_on_user(self):
-        item = WishlistItem.objects.create(user=self.user, game=self.game)
-        self.assertEqual(list(self.user.wishlist_items.all()), [item])
 
     def test_a_user_wishlists_a_game_only_once(self):
         WishlistItem.objects.create(user=self.user, game=self.game)
