@@ -422,6 +422,18 @@ games: 8 of v3's searches requested 20, against 33 of v2's. `max_tokens` stays a
 problem, and a 20-game list is too long for a chat anyway. The one failure left
 is `relaxing-evening` #2, a complete list whose closing sentence was cut off.
 
+### Strict tool schemas (manual measurement)
+
+The tools are sent without strict mode, which would make the model's tool calls
+follow their schemas exactly. This was decided on one question: *"Free co-op games"*: 
+with `strict: true` the model dropped the co-op filter in 7 of 7 runs, and without it, 
+3 of 3 runs used `category: "Co-op"`. The likely cause is that strict mode generates 
+arguments in schema order, which fits the filter that went missing; that was not tested
+directly. Strict mode is also not needed for safety: `validate_input` checks every 
+input against its schema before any HTTP call, including the `minimum` and `maximum` 
+limits that strict mode drops, and a bad call comes back to the model as a visible 
+error instead of a filter that silently goes missing.
+
 ### Prompt injection
 
 `agent/evals/cases_injection.json` runs against a bait game added to the
@@ -469,9 +481,14 @@ saved with each run shows it.
   farming game" comes from the model's own knowledge.
 - Nothing measures whether the recommendations are good, only whether they are
   grounded.
+- v3 was written after reading these cases' failures and was not tested on
+  held-out questions. Its rule is generic (at most 10 games per answer), but the
+  53/54 is measured on the questions that led to it. The next step would be a
+  few new list-style questions, written after v3 and run on v2 and v3.
 
-Not measured yet: strict tool schemas, the agent without `list_tags`, and
-Sonnet.
+Not measured with the eval runner: strict tool schemas (only by hand, see
+above), the agent without `list_tags`, and Sonnet. The runner supports all three
+(`--strict`, `--exclude list_tags`, `--model`).
 
 ## Project layout
 
